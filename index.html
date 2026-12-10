@@ -13,7 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>휴게소 주유 지도</title>
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://apis.openapi.sk.com/tmap/vectorjs?version=1&appKey=97hDPnbmQE2xnhv5nh8h16DFQawG87IP1txHejFx"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* VOICE: calm, big, plain words — usable by a first-time or older driver
@@ -21,11 +21,11 @@
    PICTURE: full-screen map with price tags and a large "내 위치" marker; sheet below
    COLOUR and TYPE: white cards, near-black ink, blue #2f6bff for action, green #0e9f5b for cheapest; Pretendard, 18px base
    LAYOUT: search + fuel buttons on top, big action buttons above a bottom sheet */
-:root{--fs:18px;--bg:#fff;--bg2:#f2f4f7;--ink:#101318;--sub:#5b6472;--line:#e4e7ec;--acc:#2f6bff;--cheap:#0e9f5b;--warn:#d92d20;--sh:0 6px 24px rgba(16,19,24,.16)}
+:root{--fs:18px;--bg:#fff;--bg2:#f3f5f9;--ink:#141821;--sub:#5b6472;--line:#e8ebf0;--acc:#2f6bff;--cheap:#0e9f5b;--warn:#e5484d;--sh:0 8px 28px rgba(16,24,40,.12),0 2px 6px rgba(16,24,40,.06)}
 :root.big{--fs:21px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{font-size:var(--fs)}
-html,body{margin:0;height:100%;overflow:hidden}
+html,body{margin:0;height:100%;overflow:hidden;-webkit-text-size-adjust:100%;overscroll-behavior:none}
 body{background:var(--bg);color:var(--ink);font:1rem/1.5 "Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em}
 button,input,select,a{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -40,9 +40,21 @@ button{cursor:pointer}
 .tbtn{flex:none;min-width:48px;height:48px;border:0;border-radius:12px;background:none;display:grid;place-items:center;font-weight:800;font-size:.85rem;padding:0 6px}
 .tbtn:active{background:var(--bg2)}
 .tbtn.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
-.fuelsel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fuelsel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.fbtn[data-f=ev][aria-pressed=true]{background:linear-gradient(135deg,#2bc982,#0e9f5b);box-shadow:0 6px 16px rgba(14,159,91,.3)}
+.mk.ev .pill{background:linear-gradient(135deg,#2bc982,#0e9f5b);color:#fff}.mk.ev .pill:after{border-top-color:#0e9f5b}
+.mk.ev .dot{background:linear-gradient(145deg,#34d08a,#0e9f5b)}
+.bolt{display:inline-block;width:.8em;height:.8em;vertical-align:-1px;margin-right:2px}
+.evbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.evbox div{border:2px solid var(--line);border-radius:14px;padding:10px}
+.evbox span{display:block;font-size:.75rem;color:var(--sub);font-weight:700}
+.evbox b{font-size:1.3rem;font-weight:800;font-variant-numeric:tabular-nums}
+.evbox .ok{border-color:var(--cheap)}.evbox .ok b{color:var(--cheap)}
+.badge.ev{background:#e3f6ec;color:var(--cheap)}
 .fbtn{height:50px;border-radius:14px;border:2px solid transparent;background:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.12);font-weight:800;font-size:1rem}
-.fbtn[aria-pressed=true]{background:var(--ink);color:#fff}
+.fbtn[aria-pressed=true]{background:linear-gradient(135deg,#5a8dff,#2f6bff);color:#fff;box-shadow:0 6px 16px rgba(47,107,255,.3)}
+.fbtn,.abtn,.big,.chip,.sorts button,.row,.tbtn{transition:background .15s,transform .1s}
+.fbtn:active,.abtn:active,.big:active,.sorts button:active{transform:scale(.97)}
 .routebar{display:flex;gap:6px}
 .routebar select{flex:1;height:44px;border-radius:12px;border:0;background:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.12);padding:0 12px;font-size:.9rem;font-weight:600;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 19px,calc(100% - 12px) 19px;background-size:6px 6px;background-repeat:no-repeat}
 .legend{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:12px;background:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.12);font-size:.78rem;font-weight:700;white-space:nowrap}
@@ -54,13 +66,16 @@ button{cursor:pointer}
 .abtn.on{background:var(--warn);color:#fff}
 /* markers */
 .mk{width:0;height:0;cursor:pointer}
-.mk .dot{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
-.mk.nf .dot{background:#8a93a1;width:12px;height:12px;left:-6px;top:-6px;border-width:2px}
-.mk.cheap .dot{background:var(--cheap)}
-.mk .pill{position:absolute;left:0;bottom:4px;transform:translateX(-50%);white-space:nowrap;background:#fff;color:var(--ink);font-weight:800;font-size:15px;padding:5px 10px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.3);font-variant-numeric:tabular-nums;display:none}
-.mk .pill:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
-.mk.cheap .pill{background:var(--cheap);color:#fff}.mk.cheap .pill:after{border-top-color:var(--cheap)}
-.mk.sel .pill{background:var(--acc);color:#fff;display:block}.mk.sel .pill:after{border-top-color:var(--acc)}
+.mk .dot{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:linear-gradient(145deg,#6b97ff,#2f6bff);border:3px solid #fff;box-shadow:0 3px 10px rgba(47,107,255,.35)}
+.mk.nf .dot{background:#b4bcc8;width:12px;height:12px;left:-6px;top:-6px;border-width:2px;box-shadow:0 2px 6px rgba(16,24,40,.15)}
+.mk.cheap .dot{background:linear-gradient(145deg,#34d08a,#0e9f5b);box-shadow:0 3px 10px rgba(14,159,91,.35)}
+.mk .pill{position:absolute;left:0;bottom:5px;transform:translateX(-50%);white-space:nowrap;background:#fff;color:var(--ink);font-weight:800;font-size:14px;padding:6px 11px;border-radius:999px;box-shadow:0 6px 16px rgba(16,24,40,.14),0 1px 3px rgba(16,24,40,.08);font-variant-numeric:tabular-nums;display:none;transition:transform .15s}
+.mk .pill:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#fff}
+.mk.cheap .pill{background:linear-gradient(135deg,#2bc982,#0e9f5b);color:#fff}.mk.cheap .pill:after{border-top-color:#0e9f5b}
+.mk.sel .pill{background:linear-gradient(135deg,#5a8dff,#2f6bff);color:#fff;display:block;transform:translateX(-50%) scale(1.1)}.mk.sel .pill:after{border-top-color:#2f6bff}
+.mk.pl .pill{display:block;background:linear-gradient(135deg,#9b7bff,#6d4aff);color:#fff;font-size:13px}.mk.pl .pill:after{border-top-color:#6d4aff}
+.mk.pl .dot{background:linear-gradient(145deg,#9b7bff,#6d4aff);box-shadow:0 3px 10px rgba(109,74,255,.35)}
+.mk.pl.sel .pill{transform:translateX(-50%) scale(1.12)}
 .zoomed .mk:not(.nf) .pill{display:block}.zoomed .mk:not(.nf) .dot{display:none}.zoomed .mk.sel .dot{display:block}
 /* my location: large and obvious */
 .me{width:0;height:0;pointer-events:none}
@@ -85,7 +100,7 @@ button{cursor:pointer}
 .stat.g b{color:var(--cheap)}
 .sorts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
 .sorts button{height:46px;border-radius:12px;border:0;background:var(--bg2);font-weight:700;font-size:.9rem}
-.sorts button[aria-pressed=true]{background:var(--ink);color:#fff}
+.sorts button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 4px 12px rgba(20,24,33,.18)}
 .body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 24px}
 .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:14px 8px;border-bottom:1px solid var(--line);min-height:76px}
 .row:active{background:var(--bg2)}
@@ -112,7 +127,12 @@ button{cursor:pointer}
 .btns{display:grid;gap:8px;margin:12px 8px 0}
 .btns.two{grid-template-columns:1fr 1fr}
 .big{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:14px;background:var(--bg2);text-decoration:none;color:var(--ink);font-weight:800;font-size:1rem;border:0;text-align:center;padding:6px 10px}
-.big.tmap{background:#e8233f;color:#fff}
+.big.tmap{background:#ef3e5c;color:#fff}
+.big.kakao{background:#fee500;color:#191919}
+.big.naver{background:#03c75a;color:#fff}
+.navsel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.navsel button{min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:.9rem}
+.navsel button[aria-pressed=true]{border-color:var(--acc);background:#eef3ff;color:var(--acc)}
 .big.p{background:var(--acc);color:#fff}
 .big.dis{color:var(--sub);font-weight:600;font-size:.85rem}
 .sec{margin:20px 8px 0}
@@ -151,6 +171,11 @@ button{cursor:pointer}
 .card li:before{content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center}
 .card .big{margin-top:16px;width:100%}
 .card .k{display:inline-block;background:var(--bg2);border-radius:8px;padding:0 8px;font-weight:800}
+.netbar,.updbar{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 178px);z-index:36;border-radius:16px;box-shadow:var(--sh);padding:14px 16px;font-weight:800;font-size:.95rem;max-width:660px;margin:0 auto}
+.netbar{background:var(--warn);color:#fff;text-align:center}
+.updbar{background:linear-gradient(135deg,#5a8dff,#2f6bff);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.updbar button{flex:none;min-height:48px;padding:0 18px;border:0;border-radius:12px;background:#fff;color:var(--acc);font-weight:800;font-size:.95rem}
+.netbar:not([hidden])~.updbar{top:calc(env(safe-area-inset-top) + 240px)}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 190px);transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:.9rem;box-shadow:var(--sh);display:none;max-width:90vw;text-align:center}
 </style>
 </head>
@@ -160,7 +185,7 @@ button{cursor:pointer}
 <div class="top">
   <label class="search">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8a93a1" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" type="search" placeholder="휴게소 이름 검색" autocomplete="off" enterkeyhint="search">
+    <input id="q" type="search" placeholder="휴게소·장소·주소 찾기" autocomplete="off" enterkeyhint="search">
     <button class="tbtn" id="bigtxt" type="button" aria-label="글자 크게">가+</button>
     <button class="tbtn" id="help" type="button" aria-label="사용 방법">?</button>
     <button class="tbtn" id="refresh" type="button" aria-label="새로고침"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg></button>
@@ -169,10 +194,11 @@ button{cursor:pointer}
     <button class="fbtn" data-f="gas" type="button">휘발유</button>
     <button class="fbtn" data-f="dsl" type="button">경유</button>
     <button class="fbtn" data-f="lpg" type="button">LPG</button>
+    <button class="fbtn" data-f="ev" type="button">전기차</button>
   </div>
   <div class="routebar">
     <select id="route" aria-label="고속도로 선택"><option value="">모든 고속도로</option></select>
-    <span class="legend"><i></i>싼 곳</span>
+    <span class="legend" id="legend"><i></i>싼 곳</span>
   </div>
 </div>
 
@@ -191,20 +217,32 @@ button{cursor:pointer}
 </section>
 
 <div class="toast" id="toast" role="status"></div>
+<div class="netbar" id="netbar" role="alert" hidden>인터넷 연결이 없어요 — 가격을 표시하지 않아요</div>
+<div class="updbar" id="updbar" role="alert" hidden><span>새 버전이 있어요</span><button type="button" id="updbtn">지금 업데이트</button></div>
 
 <div class="ov" id="helpov" role="dialog" aria-modal="true" aria-labelledby="helpt">
   <div class="card">
     <h2 id="helpt">이렇게 사용하세요</h2>
     <ol>
+      <li><span>맨 위 칸에 휴게소 이름이나 <b>가고 싶은 장소·주소</b>(예: 국립산림박물관, 포천시 소흘읍)를 쓰면 찾아드려요. 찾은 곳을 누르면 길안내를 할 수 있어요.</span></li>
       <li><span>맨 위에서 <span class="k">휘발유</span> <span class="k">경유</span> <span class="k">LPG</span> 중 내 차 기름을 누르세요.</span></li>
       <li><span>지도의 숫자가 기름값이에요. <b style="color:var(--cheap)">초록색</b>이 가장 싼 곳이에요. 지도를 손가락 두 개로 벌리면 크게 보여요.</span></li>
       <li><span>휴게소를 누르면 기름값, 파는 음식, 전화번호가 나와요.</span></li>
-      <li><span><span class="k">주행 모드</span>를 누르면 가는 길 앞쪽 주유소를 가까운 순서로 알려드려요. 5km 안으로 가까워지면 진동으로 알려드려요.</span></li>
-      <li><span><span class="k">T맵으로 길안내</span>를 누르면 T맵이 그 휴게소까지 안내해요. 내 위치는 이 앱과 T맵 모두 휴대폰 GPS를 그대로 써요.</span></li>
+      <li><span><span class="k">주행 모드</span>를 누르면 가는 길 앞쪽 주유소를 가까운 순서로 알려드려요. 5km 안으로 가까워지면 진동이나 소리로 알려드려요.</span></li>
+      <li><span>전기차는 <span class="k">전기차</span>를 누르세요. 충전소가 있는 휴게소만 보이고, 비어 있는 충전기 수를 실시간으로 알려드려요.</span></li>
+      <li><span><span class="k">길안내</span> 버튼을 누르면 T맵·카카오맵·네이버지도 중 고른 앱이 그 휴게소까지 안내해요. 아래에서 주로 쓰는 앱을 골라 두세요.</span></li>
       <li><span>글씨가 작으면 맨 위 <span class="k">가+</span>를 누르세요.</span></li>
     </ol>
+    <h2 style="font-size:1.05rem;margin:20px 0 0">내가 쓰는 길안내 앱</h2>
+    <div class="navsel" id="navsel">
+      <button type="button" data-nv="tmap">T맵</button>
+      <button type="button" data-nv="kakao">카카오맵</button>
+      <button type="button" data-nv="naver">네이버지도</button>
+    </div>
     <button class="big p" id="helpok" type="button">알겠어요</button>
     <button class="big" id="helpinstall" type="button">휴대폰에 설치하는 방법</button>
+    <button class="big" id="reset" type="button" style="color:var(--warn)">이 휴대폰에서 처음 상태로 되돌리기</button>
+    <p class="note" style="margin:10px 0 0">설정(기름 종류, 글자 크기)은 이 휴대폰에만 저장돼요. 다른 휴대폰에 설치하면 처음 상태로 시작해요.</p>
   </div>
 </div>
 
@@ -216,14 +254,19 @@ button{cursor:pointer}
   </div>
 </div>
 
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 {
 const KEY = 'test'; // 한국도로공사 공공데이터포털(data.ex.co.kr) 인증키 — 발급받은 키로 바꿔도 됩니다
 // T맵(SK open API) 앱키: 넣으면 거리를 T맵 길찾기와 같은 기준(실제 도로 거리)으로 계산. 비워두면 공개 길찾기(OSRM) 도로 거리 사용
-const TMAP_KEY = '';
+const TMAP_KEY = '97hDPnbmQE2xnhv5nh8h16DFQawG87IP1txHejFx';
 const API = 'https://data.ex.co.kr/openapi/';
-const FUEL = {gas:'휘발유', dsl:'경유', lpg:'LPG'};
+const FUEL = {gas:'휘발유', dsl:'경유', lpg:'LPG', ev:'전기차'};
+// 휴게소별 T맵 전기차 충전소 장소 번호 (T맵 장소 검색에서 휴게소 이름·방향이 맞는 충전소만). 충전기 상태는 앱에서 실시간 조회
+const EVPOI = {"서울만남(부산)":["8703284","11057729"],"죽전(서울)":["8705424","10374400","11808265"],"기흥(부산)":["8703485","11064588"],"안성(서울)":["5688581","10399987","9004653","10294123"],"안성(부산)":["13903782","10294124"],"망향(부산)":["11846593","11046716"],"옥산(부산)":["8705265","9004360","11220409","11303897"],"천안삼거리(서울)":["8703152","10821599"],"천안호두(부산)":["10815336","11304175"],"죽암(서울)":["10855930","14047760"],"죽암(부산)":["11064388"],"금강(부산)":["8698598"],"옥천(서울)":["11828555"],"황간(서울)":["10827028","11221171","11220733"],"황간(부산)":["11804713"],"입장거봉포도(서울)":["8478801","10821551"],"추풍령(서울)":["10858463","11303775","11305001"],"추풍령(부산)":["10859781","13386611","11303933","11304269"],"칠곡(서울)":["11059359","11894426"],"경산(서울)":["10594996","13386406"],"평사(부산)":["11246697","11246205","13388095"],"칠곡(부산)":["10767876","13388476","10294129"],"건천(서울)":["10639165"],"건천(부산)":["8701289","10849874","9004364"],"언양(서울)":["7164915","11064741","13386308","11304781"],"신탄진(서울)":["11058145","10896822","14007246"],"옥천(부산)":["8705310","11808188"],"경주(부산)":["11064843","11905727"],"청주(서울)":["8720379","11046537","9004361","10848656","13905297"],"양산(서울)":["10316821"],"김천(서울)":["6437194","11051261","13466599","11303692"],"김천(부산)":["6437193","10904249","13460648","10858358"],"통도사(부산)":["10844612","11304787","11304245"],"옥천만남":["8771491","8968823"],"섬진강(순천)":["10922490","11903406"],"섬진강(부산)":["10939951","11828543"],"진영(순천)":["6359991","10838992","12011451","10789675"],"문산(순천)":["10316748","13375548","10294130"],"사천(순천)":["11064826","10316742"],"사천(부산)":["8719570","11064881","9004367","10316794"],"진주(부산)":["11052548","9004381","10316688","11372306","11846215"],"함안(부산)":["11867722","10294131"],"함안(순천)":["11064915","11867745"],"보성녹차(영암)":["10796078","11858015"],"보성녹차(순천)":["11828643","10796047"],"함평나비(광주)":["11064708","11828536"],"함평나비(무안)":["10294116"],"화성(서울)":["10410286","13475336"],"화성(목포)":["11900986","10294122"],"행담도":["10470957","11046679","11046776"],"대천(서울)":["10858729","13666587"],"대천(목포)":["10894597","13665099"],"서산(서울)":["11869862"],"서산(목포)":["11059312","10316671","10810510","14027007"],"군산(서울)":["11894406","10294128"],"군산(목포)":["10848588","11190544","11190516"],"고창고인돌(서울)":["11808250"],"고창고인돌(목포)":["10831153","13463343"],"함평천지(목포)":["10901143","11863364"],"함평천지(서울)":["6437243","10903714","13383247"],"홍성(서울)":["11064884","11900988"],"홍성(목포)":["7164987","9004644","13903763","11304116"],"서천(서울)":["8719617","10858516","11224216","13464625","11304732"],"서천(목포)":["11058333","11823323"],"영광(목포)":["11243903","11234674"],"익산미륵사지(천안)":["11313576","11313544"],"정읍녹두장군(천안)":["10849924","13889535","11304043","11303688"],"정읍녹두장군(순천)":["8478087","11304943"],"주암(순천)":["11828654"],"곡성(천안)":["11882380"],"백양사(천안)":["11854050","10895472"],"백양사(순천)":["10889130","11853989"],"주암(천안)":["11863375"],"곡성(순천)":["11828591","10825650"],"순천(순천)":["11854077"],"이서(천안)":["13387605","11304521"],"이서(순천)":["13388149","11305015"],"오수(순천)":["11059232","11804688"],"오수(완주)":["11059189","10856579","11804662"],"황전(순천)":["11058156","11808246"],"황전(완주)":["11890572"],"속리산(청주)":["10811893","14101133","11304814"],"화서(영덕)":["10858292","11304412"],"공주(대전)":["11058242","10841401"],"공주(당진)":["10855857"],"예산(대전)":["10858426"],"예산(당진)":["8719690","10858957"],"면천(당진)":["11402416"],"신풍(당진)":["11029612"],"의성(청주)":["10848592","11867752"],"의성(영덕)":["8702203","11304144"],"청송(청주)":["13220433"],"청송(영덕)":["11064948"],"산청(대전)":["10844619","11867843"],"산청(통영)":["10844604","11867794"],"금산인삼랜드(대전)":["8478940","10833552","13464367"],"금산인삼랜드(통영)":["11058247","11828637"],"덕유산(대전)":["11854054"],"덕유산(통영)":["11058299","11808273"],"고성공룡나라(대전)":["8474226","11059017","11873444"],"고성공룡나라(통영)":["11058480","9004628","11889192"],"하남드림":["8703051"],"이천쌀(하남)":["11808193"],"이천(남이)":["2930557","10399711"],"오창(하남)":["2930527","11064477"],"오창(남이)":["10457400","10848997"],"음성(하남)":["2930506","10811531","14006464","11304055"],"음성(남이)":["8479448","11239526","11239471","14008465"],"마장":["11033648","11045691"],"안성맞춤(평택)":["10858399","14100801"],"안성맞춤(제천)":["7164803","9004650","11227809","11227634","13933460"],"금왕(평택)":["11190624","10811455","14011551"],"금왕(제천)":["8698821","11191269","11190916","13932718"],"천등산(평택)":["11811059","10812578"],"천등산(제천)":["8928563","11824932","10812315"],"영산(창원)":["8704594","11064959","11846653"],"칠서(양평)":["10856930","11303992","13388340"],"선산(양평)":["11064878","11889167"],"선산(창원)":["10396314","10820522"],"충주(양평)":["7165036","11852859","10825116","9004649","10316791"],"충주(창원)":["11304446","10825017","9004648","14047165"],"괴산(양평)":["10855852"],"괴산(창원)":["11064786","11889198"],"문경(양평)":["11889153","10294133"],"문경(창원)":["11052935","11811060"],"남성주참외(창원)":["10858597","13380874","11304683"],"남성주참외(양평)":["11811071"],"서여주(양평)":["13466392","11304876"],"서여주(창원)":["11846647"],"성주(양평)":["13388442","8824291","10867883"],"성주(창원)":["8824300","11303829"],"용인(인천)":["10939926","11889258"],"용인(강릉)":["10924516","11882394"],"여주(인천)":["11059374","11889206"],"여주(강릉)":["10933394","11059201","11889183"],"문막(인천)":["11824914"],"횡성(인천)":["7838667","11058291","10839098"],"횡성(강릉)":["7838668","11894482","10839224","10294120"],"문막(강릉)":["7838666","10839111"],"평창(인천)":["11058187","11051386"],"평창(강릉)":["10945627","11052375","11811088"],"강릉(인천)":["11894400","11058051","8698685"],"강릉(강릉)":["11058108","8698649","11894453"],"덕평":["11058260","11057994"],"홍천강(춘천)":["11064668","11882349"],"치악(부산)":["11185655","11185554","11304027"],"치악(춘천)":["10837651","11185624","11304958"],"안동(부산)":["11894415","8478351","10316664","11234413"],"안동(춘천)":["10841641","11462229","11462197"],"군위(부산)":["11052762","11858069"],"군위(춘천)":["8954621","10797544"],"단양팔경(부산)":["8482867","11304107","10858485","11199068"],"단양팔경(춘천)":["8478216","11199637","11304541","10858401"],"춘천(부산)":["10875576","11304261"],"동명(춘천)":["11064801"],"동명(부산)":["10782736","11304883"],"원주(부산)":["13922046","11303716"],"원주(춘천)":["10939928","11811064"],"동해(삼척)":["8719465"],"옥계(속초)":["11052559","11863382"],"구정(속초)":["13928060"],"구정(삼척)":["8701662","13928644"],"외동(포항)":["13386896"],"외동(부산)":["13379742"],"구리(일산)":["8701646"],"장유(서부산)":["12021023"],"부여백제(공주)":["8477930"],"부여백제(서천)":["8478869"],"벌곡(대전)":["8477896","11224325","11223927","11304002"],"벌곡(논산)":["10316882","13467344","11303922"],"현풍(대구)":["11811062"],"현풍(창원)":["11811082"],"장흥정남진":["10869155","11804557"],"지리산(대구)":["10924527","11854067"],"거창(대구)":["8478822","10579582","13388140"],"강천산(대구)":["8719054","11304078"],"논공(대구)":["8941092","10815472","13383200","11191074"],"지리산(광주)":["11853994"],"거창(광주)":["8478875","10579372","13377773","11234422"],"강천산(광주)":["8938913","10316707","11303684"],"논공(광주)":["10815194"],"밀양영남루(울산)":["12011852"],"울주(함양)":["11064579","10391532"],"밀양영남루(함양)":["12021007"],"울주(울산)":["11064601","10493166","13462174"],"행담도(목포)":["10470957"],"매송(목포)":["8931284","10309419"],"부안고려청자(목포)":["11822777","11222597","11222819"],"매송(서울)":["8931294","10309408"],"부안고려청자(서울)":["11882324","11227449","11227578"],"진안마이산(익산)":["8705462","10832190","13903747"],"진안마이산(장수)":["8720055","11304428"],"영천(대구)":["11064920","11811111"],"청통(대구)":["11873439","10797429"],"와촌(포항)":["8719950","10812426","11222638","13384873"],"영천(포항)":["11058177","10819277","11227830","13383020","11227713"],"춘향(순천)":["13383089","11304825","11361189"],"춘향(완주)":["13383009","11313591","11334379"],"처인(포천)":["13388238"],"처인(세종)":["13388084"],"고삼호수(포천)":["13226196"],"고삼호수(세종)":["13226782"],"문의청남대(영덕)":["11064630"],"문의청남대(청주)":["11064539"],"함양(통영)":["13383136","11304391"],"함양(대전)":["13387566","11304689"],"평택(평택)":["11596984"],"평택(제천)":["11588745","11977092"],"남한강(창원)":["11468617"],"안산(강릉)":["10587132"],"덕평(인천)":["11057994"],"안산(인천)":["10998632"],"내린천(서울)":["11858082","10294121"],"내린천(양양)":["11058577","11899388"],"포항(포항)":["13668289"],"영덕(영덕)":["13460423"],"시흥하늘(일산)":["13388073","13380931"],"서하남(판교)":["11064857","10834832"],"시흥하늘(판교)":["13384892","13389592","13474306"],"김해금관가야(기장)":["12020689"],"김해금관가야(창원)":["11064862","12011540"],"김제(새만금)":["13335991"],"김제(전주)":["13348345"],"가평(서울)":["11189524","11190120","11248485","11968722"],"가평(춘천)":["11189229","11189939","11248420","11968463"],"오산(동탄)":["8704647","10314028","11604914"],"송산포도":["10322059","11451470","11446595","9004778","10322209"],"정안알밤(천안)":["13219720"],"이인(천안)":["11039147","13352995"],"탄천(논산)":["11058042","13359751"],"양주(일산)":["11465298"],"청도새마을(대구)":["11332834","10901063"],"청도새마을(부산)":["11333031","10316879","10839123"],"영종대교":["11617408"],"낙동강구미(상주)":["11451317"],"군위영천(영천)":["11627158"],"삼국유사군위(상주)":["11466975"],"홍천(서울)":["11064204","11889150"],"홍천(양양)":["8787672","10787502","11882359"]};
+// 공식 좌표가 없던 휴게소의 T맵 확인 좌표 [위도, 경도] (T맵 장소 이름·방향·시군 주소가 도로공사 정보와 맞는 것만)
+// 도로공사 위치 정보가 실제와 크게 다른 휴게소(30~290km 어긋남) → T맵 위치로 바로잡음
+const OFIX = {"점곡(상주)":[36.419537,128.818333],"점곡(영덕)":[36.415175,128.784614],"홍천(서울)":[37.759006,128.006478],"홍천(양양)":[37.757284,128.004311]};
+const TFIX = {"장흥정남진":[34.720945,126.929989],"지리산(대구)":[35.48137,127.566803],"거창(대구)":[35.706298,128.056948],"강천산(대구)":[35.364265,127.104958],"논공(대구)":[35.764576,128.402777],"지리산(광주)":[35.483953,127.567219],"거창(광주)":[35.708742,128.057976],"강천산(광주)":[35.365792,127.105985],"논공(광주)":[35.767381,128.403277],"밀양영남루(울산)":[35.490278,128.663956],"울주(함양)":[35.51309,129.128415],"밀양영남루(함양)":[35.491472,128.6649],"울주(울산)":[35.510784,129.130692],"행담도(목포)":[36.944162,126.809248],"매송(목포)":[37.264904,126.888121],"부안고려청자(목포)":[35.671946,126.732011],"매송(서울)":[37.26471,126.892343],"부안고려청자(서울)":[35.671584,126.73465],"진안마이산(익산)":[35.77789,127.42528],"진안마이산(장수)":[35.775446,127.426308],"영천(대구)":[36.053277,129.04449],"청통(대구)":[35.993947,128.859064],"와촌(포항)":[35.951811,128.775711],"영천(포항)":[36.051305,129.042463],"춘향(순천)":[35.337688,127.351048],"춘향(완주)":[35.33655,127.354659],"처인(포천)":[37.340929,127.222172],"처인(세종)":[37.341068,127.218506],"문의청남대(영덕)":[36.542331,127.483754],"문의청남대(청주)":[36.544276,127.484448],"함양(통영)":[35.551338,127.758562],"함양(대전)":[35.551088,127.760617],"평택(평택)":[37.043681,126.942456],"평택(제천)":[37.04582,126.945372],"남한강(창원)":[37.482695,127.466729],"안산(강릉)":[37.35106,126.818403],"덕평(인천)":[37.24136,127.390771],"안산(인천)":[37.35056,126.820236],"내린천(서울)":[37.916216,128.286586],"내린천(양양)":[37.916104,128.28767],"포항(포항)":[36.263148,129.372122],"영덕(영덕)":[36.280174,129.364178],"의왕청계(일산)":[37.393475,127.022161],"서하남(판교)":[37.525907,127.193058],"김해금관가야(기장)":[35.268476,129.002683],"김해금관가야(창원)":[35.269865,129.002571],"김제(새만금)":[35.842068,126.903241],"김제(전주)":[35.839152,126.897825],"가평(서울)":[37.701727,127.543493],"가평(춘천)":[37.701921,127.546799],"오산(동탄)":[37.175806,127.038277],"송산포도":[37.237155,126.756578],"정안알밤(천안)":[36.569433,127.115092],"정안알밤(논산)":[36.570794,127.112009],"이인(천안)":[36.352735,127.06963],"탄천(논산)":[36.319266,127.070103],"양주(일산)":[37.679246,126.915774],"청도새마을(대구)":[35.594407,128.769749],"청도새마을(부산)":[35.59549,128.767],"양평(원주)":[37.39596,127.72718],"광주(광주)":[37.380373,127.424597],"광주(원주)":[37.37854,127.436235],"낙동강의성(영천)":[36.345702,128.295798],"낙동강구미(상주)":[36.343591,128.300964],"고삼호수(포천)":[37.079072,127.294756],"고삼호수(세종)":[37.074656,127.295756],"시흥하늘(일산)":[37.38389,126.855704],"시흥하늘(판교)":[37.383751,126.85526],"영종대교":[37.553894,126.607083],"양평(광주)":[37.398654,127.723569],"군위영천(영천)":[36.070713,128.708603],"삼국유사군위(상주)":[36.079379,128.697159],"옥천만남의광장":[36.308721,127.571752],"마장복합(상)":[37.263858,127.407046],"남한강(양평)":[37.483084,127.467368],"서부산(순천)":[35.157182,128.94894],"구리남양주(판교)":[37.58976,127.155921]};
 const OIL = {AD:'알뜰주유소',SK:'SK에너지',GS:'GS칼텍스',HD:'HD현대오일뱅크',S:'S-OIL',SO:'S-OIL',E1:'E1',SKG:'SK가스'};
 // 도로공사 위치 API에 좌표가 없는 휴게소: 이름 검색과 주소 검색 결과를 서로 대조해 확인한 좌표
 const EXTRA = {"옥천만남의광장":[127.57176,36.30871],"지리산":[127.59464,35.50788],"거창":[128.05773,35.70836],"강천산":[127.10415,35.36442],"논공":[128.40339,35.76708],"밀양영남루":[128.66459,35.4904],"울주":[129.12803,35.51263],"매송":[126.89138,37.26441],"부안고려청자":[126.73214,35.67159],"진안마이산":[127.42644,35.77474],"영천":[129.04295,36.05171],"청통":[128.85944,35.99346],"와촌":[128.81517,35.95022],"춘향":[127.37085,35.33282],"처인":[127.21993,37.34037],"고삼호수":[127.29533,37.07702],"문의청남대":[127.48418,36.54396],"함양":[127.76055,35.55148],"마장복합":[127.36341,37.24973],"평택":[127.10484,37.06032],"남한강":[127.46722,37.48264],"안산":[126.81878,37.35117],"내린천":[128.28711,37.91604],"포항":[129.34927,36.23703],"영덕":[129.34768,36.31153],"시흥하늘":[126.85523,37.38565],"의왕청계":[127.01173,37.38436],"서하남":[127.19306,37.52594],"구리남양주":[127.15684,37.59522],"서부산":[128.94871,35.15694],"김해금관가야":[129.00304,35.26903],"김제":[126.89763,35.83968],"장흥정남진":[126.90625,34.7301],
@@ -231,6 +274,8 @@ const EXTRA = {"옥천만남의광장":[127.57176,36.30871],"지리산":[127.594
 // 메뉴 정보에만 있는 휴게소(위치·주유 API에 없음) — 전국 휴게소가 빠지지 않도록 기본 목록에 포함
 const SEED = [["가평(서울)휴게소","000454","서울양양선","경기 가평군 설악면미사리 145"],["가평(춘천)휴게소","000455","서울양양선","경기 가평군 설악면미사리 149"],["오산(봉담)휴게소","000456","평택파주선","경기 오산시 지곶동56-8"],["오산(동탄)휴게소","000457","평택파주선","경기 오산시 지곶동60-10"],["송산포도휴게소","000458","평택시흥선","경기 화성시 송산면고정리 349-26"],["정안알밤(천안)휴게소","000459","논산천안선","충남 공주시 정안면논산천안고속도로 58"],["정안알밤(논산)휴게소","000460","논산천안선","충남 공주시 정안면논산천안고속도로 57"],["이인(천안)휴게소","000461","논산천안선","충남 공주시 이인면논산천안고속도로 32"],["탄천(논산)휴게소","000462","논산천안선","충남 공주시 탄천면장선리 151-6"],["양주(일산)휴게소","000469","수도권제1순환선","경기 양주시 장흥면서울외곽순환고속도로 58"],["청도새마을(대구)휴게소","000477","중앙선","경북 청도군 청도읍거연리 288"],["청도새마을(부산)휴게소","000478","중앙선","경북 청도군 청도읍거연리 950"],["영종대교휴게소","000483","인천국제공항선","인천 서구 오류동정서진남로 25"],["양평(광주)휴게소","000487","중앙선","경기 양평군 양동면여양3로 384-27"],["양평(원주)휴게소","000488","중앙선","경기 양평군 양동면송석2길 52"],["광주(광주)휴게소","000491","중앙선","경기 광주시곤지암읍 만삼로 211"],["광주(원주)휴게소","000492","중앙선","경기 광주시곤지암읍 만삼로 270"],["낙동강의성(영천)휴게소","000516","상주영천선","경상북도 의성군 단밀면 도안로 757-68"],["낙동강구미(상주)휴게소","000517","상주영천선","경상북도 구미시 도개면 용산3길"],["군위영천(영천)휴게소","000520","상주영천선","경상북도 영천시 신녕면 치산효령로 865-43"],["삼국유사군위(상주)휴게소","000521","상주영천선","경상북도 영천시 신녕면 치산효령로 989-23"]];
 
+// 카카오톡 안에서 열면 설치·위치가 제한되므로 휴대폰 기본 브라우저(아이폰 사파리, 안드로이드 크롬)로 자동으로 엶
+if (/KAKAOTALK/i.test(navigator.userAgent)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won = v => v.toLocaleString('ko-KR') + '원';
@@ -238,11 +283,11 @@ const keyOf = n => String(n||'').replace(/(휴게소|주유소|LPG충전소|충�
 const baseOf = n => keyOf(n).replace(/\(.*?\)/g,'');
 const dirOf = n => (String(n||'').match(/\(([^)]+)\)/)||[])[1] || '';
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('hw.'+k)); localStorage.setItem('hw.'+k, JSON.stringify(v)); } catch { return null; } };
-const fmtKm = d => d < 1 ? Math.round(d * 1000) + 'm' : d < 10 ? d.toFixed(1) + 'km' : Math.round(d) + 'km';
+const fmtKm = d => d < 1 ? Math.round(d * 1000) + 'm' : d.toFixed(1) + 'km';
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isAndroid = /android/i.test(navigator.userAgent);
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-let toastT; const toast = m => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 3500); };
+let toastT; const toast = (m, ms = 3500) => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', ms); };
 
 // 가격: 도로공사가 준 문자열만 그대로 해석. 형식이 맞지 않거나 비정상 범위면 숫자로 쓰지 않음
 function price(s) {
@@ -270,23 +315,67 @@ async function getAll(path, params = '') {
   return list;
 }
 
-const S = {fuel: store('fuel') || 'gas', route: '', q: '', sort: 'cheap', me: null, heading: null, speed: null, items: [], loaded: null, fuelErr: null, sel: null, menus: {}, drive: false, follow: true, limit: 60};
+const S = {fuel: store('fuel') || 'gas', route: '', q: '', sort: 'cheap', me: null, heading: null, speed: null, items: [], loaded: null, fuelErr: null, sel: null, menus: {}, drive: false, follow: true, limit: 60, odo: 0, prev: null};
 if (store('big')) document.documentElement.classList.add('big');
 
-// 지도: OpenFreeMap(무료, 키 불필요) — 지명은 한글로, 고속도로는 파란색으로 강조
-const map = new maplibregl.Map({container: 'map', center: [127.9, 35.9], zoom: 5.8, minZoom: 5, maxZoom: 17, attributionControl: false, pitchWithRotate: false, dragRotate: false});
-map.touchZoomRotate.disableRotation();
-fetch('https://tiles.openfreemap.org/styles/positron').then(r => r.json()).then(st => {
+// ---------- 지도: T맵 지도(우선) → T맵 지도를 못 띄우면 공개 지도(OpenFreeMap)로 자동 전환 ----------
+const M = {kind: null, z: () => 7, zoomCbs: [], dragCbs: [], ready: false};
+const TOPPAD = () => (document.querySelector('.top')?.getBoundingClientRect().bottom || 200) + 12;
+const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+function initTmap() {
+  const map = new Tmapv3.Map('map', {center: new Tmapv3.LatLng(35.9, 127.9), width: '100%', height: '100%', zoom: 7});
+  try { map.setPitch(0); map.setBearing(0); } catch {}
+  map.on('Zoom', () => M.zoomCbs.forEach(f => f()));
+  map.on('DragStart', () => M.dragCbs.forEach(f => f()));
+  Object.assign(M, {kind: 'tmap', map, z: () => map.getZoom(),
+    marker(lat, lng, html, z) { const m = new Tmapv3.Marker({position: new Tmapv3.LatLng(lat, lng), iconHTML: html, map}); try { if (z) m.setZIndex(z); } catch {}
+      return {remove: () => m.setMap(null), move: (a, b) => m.setPosition(new Tmapv3.LatLng(a, b))}; },
+    center() { const c = map.getCenter(); return [c.lat(), c.lng()]; },
+    go(lat, lng, zoom, bottom) { map.setZoom(zoom); map.setCenter(new Tmapv3.LatLng(lat, lng)); const s = Math.round((bottom - TOPPAD()) / 2); if (Math.abs(s) > 4) map.panBy(0, s); },
+    fit(pts, bottom) { const b = new Tmapv3.LatLngBounds(); pts.forEach(p => b.extend(new Tmapv3.LatLng(p[0], p[1]))); map.fitBounds(b, {left: 40, right: 40, top: TOPPAD(), bottom}); setTimeout(() => { if (map.getZoom() > 11) map.setZoom(11); }, 700); }});
+}
+async function initOsm() {
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(css);
+  await loadScript('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js');
+  const map = new maplibregl.Map({container: 'map', center: [127.9, 35.9], zoom: 5.8, minZoom: 5, maxZoom: 17, attributionControl: false, pitchWithRotate: false, dragRotate: false});
+  map.touchZoomRotate.disableRotation();
+  map.on('zoom', () => M.zoomCbs.forEach(f => f()));
+  map.on('dragstart', () => M.dragCbs.forEach(f => f()));
+  Object.assign(M, {kind: 'osm', map, z: () => map.getZoom(),
+    marker(lat, lng, html, z) { const box = document.createElement('div'); box.innerHTML = html; const el = box.firstElementChild; el.style.zIndex = z || 1;
+      const m = new maplibregl.Marker({element: el, anchor: 'center'}).setLngLat([lng, lat]).addTo(map); return {remove: () => m.remove(), move: (a, b) => m.setLngLat([b, a])}; },
+    center() { const c = map.getCenter(); return [c.lat, c.lng]; },
+    go(lat, lng, zoom, bottom) { map.flyTo({center: [lng, lat], zoom, padding: {top: TOPPAD(), bottom, left: 0, right: 0}, duration: 600}); },
+    fit(pts, bottom) { const b = new maplibregl.LngLatBounds(); pts.forEach(p => b.extend([p[1], p[0]])); map.fitBounds(b, {padding: {top: TOPPAD(), bottom, left: 40, right: 40}, maxZoom: 11, duration: 600}); }});
+  // 부드러운 색감: 연한 바탕, 맑은 하늘색 물, 옅은 초록 공원, 고속도로는 부드러운 파란색으로 조금 굵게
+  fetch('https://tiles.openfreemap.org/styles/positron').then(r => r.json()).then(st => {
+  // 부드러운 색감: 연한 바탕, 맑은 하늘색 물, 옅은 초록 공원, 고속도로는 부드러운 파란색으로 조금 굵게
   for (const l of st.layers) {
     if (l.layout && l.layout['text-field']) l.layout['text-field'] = ['coalesce', ['get', 'name:ko'], ['get', 'name']];
-    if (l.type === 'line' && /motorway/.test(l.id) && !/casing|link/.test(l.id) && l.paint) l.paint['line-color'] = '#8fb0ff';
+    if (!l.paint) l.paint = {};
+    if (l.type === 'background') l.paint['background-color'] = '#f5f7fa';
+    if (l.type === 'fill' && /water/.test(l.id)) l.paint['fill-color'] = '#d4e6fa';
+    if (l.type === 'fill' && /park|landcover|wood|grass/.test(l.id)) { l.paint['fill-color'] = '#e6f2e6'; l.paint['fill-opacity'] = 0.7; }
+    if (l.type === 'fill' && /building/.test(l.id)) l.paint['fill-opacity'] = 0.35;
+    if (l.type === 'symbol' && l.paint) { l.paint['text-color'] = '#5b6472'; l.paint['text-halo-color'] = 'rgba(255,255,255,.9)'; }
+    if (l.type === 'line' && /motorway/.test(l.id) && !/casing|link/.test(l.id)) { l.paint['line-color'] = '#8fb0ff'; l.paint['line-width'] = ['interpolate', ['linear'], ['zoom'], 5, 1.2, 10, 3, 14, 6]; }
   }
   map.setStyle(st);
-}).catch(() => map.setStyle('https://tiles.openfreemap.org/styles/positron'));
+  }).catch(() => map.setStyle('https://tiles.openfreemap.org/styles/positron'));
+}
 let marks = [], meMarker = null, meEl = null;
-const zoomCls = () => $('#map').classList.toggle('zoomed', map.getZoom() >= 9.3);
-map.on('zoom', zoomCls); zoomCls();
-map.on('dragstart', () => { if (S.drive && S.follow) { S.follow = false; renderDrive(); } });
+const zoomCls = () => $('#map').classList.toggle('zoomed', M.z() >= 9.3);
+M.zoomCbs.push(zoomCls);
+M.dragCbs.push(() => { if (S.drive && S.follow) { S.follow = false; renderDrive(); } });
+// 지도 위 표시(가격표·내 위치)는 지도 종류와 상관없이 한 곳에서 클릭 처리
+$('#map').addEventListener('click', e => {
+  const pl = e.target.closest('[data-pl]'); if (pl) { const p = S.places.find(x => x.k === pl.dataset.pl); if (p) openPlace(p); return; }
+  const el = e.target.closest('[data-mk]'); if (!el) return; const it = S.items.find(i => i.k === el.dataset.mk); if (it) { S.selPlace = null; open(it); } });
+setTimeout(async () => {   // 스크립트가 다 읽힌 뒤에 지도 시작
+  try { if (!window.Tmapv3) throw new Error('T맵 지도 없음'); initTmap(); }
+  catch { $('#map').innerHTML = ''; try { await initOsm(); } catch { toast('지도를 불러오지 못했어요. 목록은 그대로 쓸 수 있어요.'); } }
+  M.ready = !!M.marker; zoomCls(); drawMap(); if (S.me) { meMarker = null; meMark(); }
+}, 0);
 
 function build(loc, conv, food, fuel) {
   const byKey = new Map(), byCode = new Map();
@@ -298,7 +387,7 @@ function build(loc, conv, food, fuel) {
   const locBase = {};
   for (const l of loc) {
     const it = get(l.unitName, l.routeName);
-    const x = parseFloat(l.xValue), y = parseFloat(l.yValue);
+    const fix = OFIX[keyOf(l.unitName)], x = fix ? fix[1] : parseFloat(l.xValue), y = fix ? fix[0] : parseFloat(l.yValue);
     if (x > 124 && x < 132 && y > 33 && y < 39) { it.lat = y; it.lng = x; it.exact = true; locBase[it.base] = locBase[it.base] || [x, y]; }
     it.std = l.stdRestCd; it.code = l.serviceAreaCode; byCode.set(l.serviceAreaCode, it);
   }
@@ -315,6 +404,8 @@ function build(loc, conv, food, fuel) {
   const items = [...byKey.values()];
   const seen = {};
   for (const it of items) if (it.lat == null) {
+    // T맵에서 이름·방향·주소로 확인한 좌표가 있으면 그것을 정확한 위치로 사용
+    if (TFIX[it.k]) { it.lat = TFIX[it.k][0]; it.lng = TFIX[it.k][1]; it.exact = true; it.tfix = true; continue; }
     const c = locBase[it.base] || EXTRA[it.base]; if (!c) continue;
     const n = seen[it.base] = (seen[it.base] || 0) + 1;   // 같은 휴게소 양방향은 살짝 띄워 겹침 방지
     it.lat = c[1] + (n - 1) * 0.004; it.lng = c[0] + (n - 1) * 0.004;
@@ -329,16 +420,26 @@ async function load() {
       getAll('locationinfo/locationinfoRest'), getAll('business/conveniServiceArea'),
       getAll('business/representFoodServiceArea'), getAll('business/curStateStation')]);
     if (loc.status !== 'fulfilled' && fuel.status !== 'fulfilled') throw (fuel.reason || loc.reason);
+    // 바뀐 내용 알림용: 이전에 받은 기름값·편의시설과 비교
+    const snap = it => it.fuel ? ['gas', 'dsl', 'lpg'].map(k => it.fuel[k].st === 'ok' ? it.fuel[k].v : it.fuel[k].st).join('/') : '';
+    const before = S.snap;   // 마지막으로 정상 수신했을 때의 기름값·편의시설 (인터넷이 끊겼다 와도 비교 가능)
     S.fuelErr = fuel.status === 'fulfilled' ? null : (fuel.reason?.message || '불러오기 실패');
     S.items = build(loc.value || [], conv.value || [], food.value || [], fuel.value || []);
     S.loaded = new Date(); S.menus = {};
+    if (!S.fuelErr) S.snap = new Map(S.items.map(it => [it.k, [snap(it), (it.conv?.convenience || '') + '|' + (it.conv?.brand || '')]]));
+    if (before && !S.fuelErr) {
+      let p = 0, f = 0; for (const it of S.items) { const b = before.get(it.k); if (!b) continue; if (b[0] !== snap(it)) p++; if (conv.status === 'fulfilled' && b[1] !== (it.conv?.convenience || '') + '|' + (it.conv?.brand || '')) f++; }
+      const t = timeStr(), msg = [p ? `기름값이 새로 바뀌었어요 (${p}곳, ${t} 기준)` : '', f ? `휴게소 정보가 바뀌었어요 (${f}곳)` : ''].filter(Boolean).join(' · ');
+      if (msg) toast(msg, 7000);
+    }
     const routes = [...new Set(S.items.map(i => i.route).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
     $('#route').innerHTML = '<option value="">모든 고속도로</option>' + routes.map(r => `<option ${r === S.route ? 'selected' : ''}>${esc(r)}</option>`).join('');
     if (S.sel) S.sel = S.items.find(i => i.k === S.sel.k) || null;
     render();
   } catch (e) {
-    S.items = []; S.fuelErr = e.message;
-    $('#view').innerHTML = `<div class="head"><h1>휴게소 주유 지도</h1></div><div class="err">정보를 불러오지 못했어요.<br>인터넷이 연결되어 있는지 확인한 뒤<br>오른쪽 위 새로고침(↻)을 눌러 주세요.</div>`;
+    // 휴게소 위치는 그대로 두되, 기름값은 절대 옛 값을 보여주지 않음
+    S.fuelErr = e.message || '불러오기 실패';
+    render();   // 휴게소 정보를 못 받아도 장소 찾기·길안내는 쓸 수 있게 화면은 그대로 보여줌
   } finally { $('#refresh').classList.remove('spin'); }
 }
 
@@ -349,72 +450,221 @@ const distTo = (it, from = S.me) => {
   return 2 * R * Math.asin(Math.sqrt(a));
 };
 const bearing = (a, b) => { const r = Math.PI / 180, y = Math.sin((b[1] - a[1]) * r) * Math.cos(b[0] * r), x = Math.cos(a[0] * r) * Math.sin(b[0] * r) - Math.sin(a[0] * r) * Math.cos(b[0] * r) * Math.cos((b[1] - a[1]) * r); return (Math.atan2(y, x) / r + 360) % 360; };
-const pv = it => it.fuel && it.fuel[S.fuel].st === 'ok' ? it.fuel[S.fuel].v : null;
+const pv = it => !S.fuelErr && S.fuel !== 'ev' && it.fuel && it.fuel[S.fuel]?.st === 'ok' ? it.fuel[S.fuel].v : null;
+const hasEV = it => !!EVPOI[it.k]?.length;
+
+// ---------- 전기차 충전기 실시간 상태 (T맵 장소 상세) ----------
+// 상태: 2 사용 가능, 3 충전 중, 그 밖(1 통신이상·4 운영중지·5 점검중·9 미확인)은 사용 불가로 셈
+S.ev = {};
+async function loadEV(it, after) {
+  const c = S.ev[it.k]; if (!hasEV(it) || (c && (c.busy || Date.now() - c.at < 60000))) return;
+  S.ev[it.k] = {...(c || {}), busy: true};
+  try {
+    const ds = await Promise.all(EVPOI[it.k].map(async id => { const r = await fetch(`https://apis.openapi.sk.com/tmap/pois/${encodeURIComponent(id)}?version=1&resCoordType=WGS84GEO&appKey=${TMAP_KEY}`); if (!r.ok) throw new Error('HTTP ' + r.status); return (await r.json()).poiDetailInfo; }));
+    const seen = new Set(), o = {at: Date.now(), total: 0, avail: 0, charging: 0, off: 0, fast: 0, slow: 0, fee: '', types: ''};
+    for (const d of ds) {
+      if (!o.fee && d?.fee) o.fee = d.fee;
+      if (!o.types && d?.additionalInfo) o.types = (String(d.additionalInfo).match(/\[충전기타입\]([^;]*)/) || [])[1] || '';
+      for (const e of [].concat(d?.evChargers || [])) { const key = e.sid + '|' + e.cid; if (seen.has(key)) continue; seen.add(key);
+        o.total++; if (e.status === '2') o.avail++; else if (e.status === '3') o.charging++; else o.off++;
+        if (/급속/.test(e.evPowerType || '')) o.fast++; else o.slow++; }
+    }
+    S.ev[it.k] = o;
+  } catch { S.ev[it.k] = {at: Date.now(), err: true}; }
+  after && after();
+}
+const evSummary = it => { const e = S.ev[it.k]; if (!e || e.busy && !e.total) return '<small>충전소 있음</small>'; if (e.err) return '<small>상태 확인 불가</small>';
+  if (!e.total) return '<small>충전기 정보 없음</small>'; return `<b style="color:${e.avail ? 'var(--cheap)' : 'var(--warn)'}">${e.avail}/${e.total}대</b><small>사용 가능</small>`; };
 
 // ---------- 실제 도로 거리 (T맵 키가 있으면 T맵, 없으면 OSRM) ----------
-const R = {from: null, at: 0, m: {}, busy: false};
-async function tmapDist(it) {
+const R = {from: null, at: 0, m: {}, tm: {}, tmGen: 0, busy: false, hist: {}, onRoad: {}, onCnt: {}, tmFail: {}, tmOffUntil: 0};
+async function tmapDist(it, from) {
   const r = await fetch('https://apis.openapi.sk.com/tmap/routes?version=1&format=json', {method: 'POST', headers: {appKey: TMAP_KEY, 'Content-Type': 'application/json'},
-    body: JSON.stringify({startX: S.me[1], startY: S.me[0], endX: it.lng, endY: it.lat, reqCoordType: 'WGS84GEO', resCoordType: 'WGS84GEO', searchOption: '0', startName: '내위치', endName: it.base})});
+    body: JSON.stringify({startX: from[1], startY: from[0], endX: it.lng, endY: it.lat, reqCoordType: 'WGS84GEO', resCoordType: 'WGS84GEO', searchOption: '0', startName: '내위치', endName: it.base})});
+  if (r.status === 429) { R.tmOffUntil = Date.now() + 30 * 60000; throw new Error('tmap quota'); }   // 하루 사용량 초과 → 30분간 T맵에 묻지 않음
   if (!r.ok) throw new Error('tmap ' + r.status);
   const j = await r.json(), p = j.features?.[0]?.properties;
   if (!p || !(p.totalDistance >= 0)) throw new Error('tmap 응답 오류');
   return {km: p.totalDistance / 1000, min: Math.round(p.totalTime / 60), src: 'T맵'};
 }
+// 거리 계산 방식
+//  · 공개 길찾기(OSRM, 사용량 제한 없음): 후보 전체를 2km 또는 2분마다 다시 계산 → "내 길 위" 판별
+//  · T맵(하루 무료 사용량 있음): 가장 중요한 3곳만. 한 번 받은 T맵 거리는 보관하고,
+//    내 길 위 주유소는 달린 거리만큼 빼서 표시 → 10km 또는 5분마다(다른 도로는 2km마다) 다시 T맵에 확인
+//  · 경로가 바뀐 신호가 있으면 전부 버리고 바로 다시 확인:
+//    ① 진행 방향이 60° 넘게 바뀜(나들목·분기점)  ② 휴게소와 직선거리가 처음보다 1km 넘게 멀어짐(경로 이탈)
+//    ③ 계산한 남은 거리가 직선거리보다 짧아짐(앞선 값이 맞지 않음)
+const tmValid = (k, odo = S.odo) => { const t = R.tm[k]; if (!t || t.gen !== R.tmGen) return false; const run = odo - t.odoAt;
+  // T맵과 공개 길찾기가 같은 휴게소로 다른 길을 고를 수 있어, 가장 가까운 2곳은 2km·2분마다 T맵에 다시 확인
+  return run <= 2 && Date.now() - t.at <= 120000; };
 async function updateRoad(items, after) {
   if (!S.me || R.busy) return;
-  const moved = R.from ? distTo({lat: S.me[0], lng: S.me[1]}, R.from) : 1e9;
-  if (moved > 0.3 || Date.now() - R.at > 60000) { R.m = {}; R.from = S.me.slice(); R.at = Date.now(); }
-  const need = items.filter(it => it.lat != null && !R.m[it.k]).slice(0, 8);
-  if (!need.length) return;
+  const movedOdo = S.odo - (R.odoAt ?? -1e9), moved = R.from ? distTo({lat: S.me[0], lng: S.me[1]}, R.from) : 1e9;
+  const driving = S.drive;   // 주행 모드에서는 속도 정보가 없어도(아이폰 일부) 2km/2분 기준
+  const turned = S.heading != null && R.hd != null && Math.abs(((S.heading - R.hd) + 540) % 360 - 180) > 60;
+  const offRoute = Object.entries(R.tm).some(([k, r]) => { if (!S.aheadKeys?.has(k) || !tmValid(k)) return false; const sd = distTo(r), est = roadKm({k}); return sd != null && est != null && (est + 0.2 < sd || sd > r.d0 + 1); });
+  if (turned || offRoute) { R.tmGen = (R.tmGen || 0) + 1; R.onRoad = {}; R.hist = {}; }   // 경로 변경 → T맵 값·판별 모두 새로
+  // 공개 길찾기(사용량 제한 없음)는 0.5km마다 다시 계산 → 분기점을 지나 멀어지는 주유소를 바로 알아챔
+  const stale = driving ? (movedOdo > 0.5 || moved > 0.5 || Date.now() - R.at > 120000 || turned || offRoute) : (moved > 0.3 || Date.now() - R.at > 120000);
+  if (stale) { R.m = {}; R.from = S.me.slice(); R.at = Date.now(); R.odoAt = S.odo; R.hd = S.heading; R.gen = (R.gen || 0) + 1; }
+  const need = items.filter(it => it.lat != null && !R.m[it.k]).slice(0, 12);
+  // 실패한 T맵 요청은 1분 동안 다시 묻지 않음, 사용량 초과면 30분 쉼 (실패할 때마다 계속 다시 묻는 일 방지)
+  const tmOn = TMAP_KEY && !(R.tmOffUntil > Date.now()), tmAllowed = k => !(R.tmFail[k] > Date.now());
+  const tmNeed = tmOn ? items.filter(it => it.lat != null).slice(0, 12) : [];
+  const top3 = () => tmNeed.slice().sort((a, b) => (R.m[a.k]?.km ?? distTo(a)) - (R.m[b.k]?.km ?? distTo(b))).slice(0, 2);   // 도로 거리로 가장 가까운 2곳
+  if (!need.length && !top3().some(it => !tmValid(it.k) && tmAllowed(it.k))) return;   // 새로 물을 것이 없으면 아무것도 안 함(반복 호출 방지)
+  // 요청을 보낸 그 순간의 위치·누적거리로 기록 (늦게 도착한 옛 결과가 새 값을 덮지 않게 gen 확인)
+  const gen = R.gen, tmGen = R.tmGen, from = S.me.slice(), odo0 = S.odo, got = {}, gotTm = {};
   R.busy = true;
   try {
-    if (TMAP_KEY) for (const it of need.slice(0, 4)) { try { R.m[it.k] = await tmapDist(it); } catch {} }
-    const rest = need.filter(it => !R.m[it.k]);
-    if (rest.length) {
-      const pts = [[S.me[1], S.me[0]], ...rest.map(it => [it.lng, it.lat])].map(p => p[0].toFixed(5) + ',' + p[1].toFixed(5)).join(';');
-      const r = await fetch(`https://router.project-osrm.org/table/v1/driving/${pts}?sources=0&annotations=distance,duration`);
-      const j = await r.json();
-      if (j.code === 'Ok') rest.forEach((it, i) => { const m = j.distances?.[0]?.[i + 1]; if (m != null) R.m[it.k] = {km: m / 1000, min: Math.round(j.durations[0][i + 1] / 60), src: '도로'}; });
+    // ① 후보 전체의 도로 거리(OSRM, 한 번에) → "내가 달리는 길 위의 주유소" 판별에도 사용
+    if (need.length) try {
+      const pts = [[from[1], from[0]], ...need.map(it => [it.lng, it.lat])].map(p => p[0].toFixed(5) + ',' + p[1].toFixed(5)).join(';');
+      const j = await (await fetch(`https://router.project-osrm.org/table/v1/driving/${pts}?sources=0&annotations=distance,duration`)).json();
+      if (j.code === 'Ok') need.forEach((it, i) => { const m = j.distances?.[0]?.[i + 1]; if (m != null) got[it.k] = {km: m / 1000, min: Math.round(j.durations[0][i + 1] / 60), src: '도로', odoAt: odo0}; });
+    } catch {}
+    // 달린 거리만큼 도로 거리가 줄어든 주유소 = 지금 달리는 길 앞쪽 (1km 이상 달린 뒤 판정, 줄어든 비율 80% 이상)
+    if (S.drive) for (const it of need) { const g = got[it.k]; if (!g) continue; const h = R.hist[it.k];
+      // 두 번 연속으로 "달린 만큼(90% 이상) 줄어듦"이 확인돼야 가는 길로 판정 (분기점 전 오판 방지)
+      if (h && odo0 - h.odo >= 0.45) { const rate = (h.km - g.km) / (odo0 - h.odo), ok = rate > 0.9;
+        // 가는 길이던 주유소가 더 이상 가까워지지 않으면(분기점 통과) 즉시 해제하고 T맵 값도 버림 → 다음 확인 때 새로 물음
+        if (R.onRoad[it.k] && rate < 0.5) delete R.tm[it.k];
+        R.onCnt[it.k] = ok ? (R.onCnt[it.k] || 0) + 1 : 0; R.onRoad[it.k] = R.onCnt[it.k] >= 2; R.hist[it.k] = {km: g.km, odo: odo0}; }
+      else if (!h) R.hist[it.k] = {km: g.km, odo: odo0}; }
+    // ② 가장 중요한 3곳(내 길 위 → 가까운 순)은 T맵 거리·시간으로 (아직 유효한 T맵 값이 있으면 다시 묻지 않음)
+    if (tmOn) {
+      if (gen === R.gen) Object.assign(R.m, got);   // 방금 받은 도로 거리로 순서를 정한 뒤 T맵에 물음
+      const top = top3().filter(it => !tmValid(it.k, odo0) && tmAllowed(it.k));
+      await Promise.all(top.map(async it => { try { gotTm[it.k] = {...await tmapDist(it, from), odoAt: odo0, gen: tmGen}; } catch { R.tmFail[it.k] = Date.now() + 60000; } }));
     }
   } catch {} finally { R.busy = false; }
+  const stamp = (o, list) => { for (const it of list) if (o[it.k]) Object.assign(o[it.k], {lat: it.lat, lng: it.lng, d0: distTo(it, from), at: Date.now()}); };
+  stamp(got, need); stamp(gotTm, tmNeed);
+  if (gen === R.gen) Object.assign(R.m, got);
+  if (tmGen === R.tmGen) Object.assign(R.tm, gotTm);
   after && after();
 }
-// 화면 표시: 도로 거리가 있으면 그것을, 없으면 "직선" 이라고 분명히 표시
-const roadKm = it => R.m[it.k]?.km;
-const distLabel = (it, straight) => { const r = R.m[it.k]; if (r) return `${r.src === 'T맵' ? 'T맵 ' : '도로 '}${fmtKm(r.km)}${it.exact ? '' : ' (약)'}`; return straight != null ? `직선 ${fmtKm(straight)}` : ''; };
+// 화면 표시: T맵 값 → 공개 길찾기 도로 거리 → 직선 순서. 어떤 기준인지 항상 함께 표시
+// 달린 거리는 "지금 달리는 길 위"로 확인된 주유소에서만 뺌 (다른 도로는 다음 확인 때 새로 계산)
+const best = k => tmValid(k) ? R.tm[k] : R.m[k];
+// 주행 중 앞쪽 주유소는 달린 거리만큼 빼되, 직선거리보다 짧아지지는 않게(도로 거리 ≥ 직선거리)
+const roadKm = it => { const r = best(it.k); if (!r) return undefined;
+  const sub = S.drive && R.onRoad[it.k] ? S.odo - (r.odoAt ?? S.odo) : 0;
+  const sd = it.lat != null ? distTo(it) : (r.lat != null ? distTo(r) : 0);
+  return Math.max(sd ?? 0, r.km - sub); };
+const roadMin = it => { const r = best(it.k); return r && r.km > 0 ? Math.max(0, Math.round(r.min * roadKm(it) / r.km)) : undefined; };
+// 가는 길로 확인 안 된 곳은 확인 후 0.5km 넘게 달렸으면 "약"을 붙여 정확한 값이 아님을 알림
+const distLabel = (it, straight) => { const r = best(it.k); if (r) { const approx = !it.exact || (S.drive && !R.onRoad[it.k] && S.odo - (r.odoAt ?? S.odo) > 0.5);
+  return `${r.src === 'T맵' ? 'T맵 ' : '도로 '}${approx ? '약 ' : ''}${fmtKm(roadKm(it))}`; } return straight != null ? `직선 ${fmtKm(straight)}` : ''; };
 
 function filtered() {
   const q = S.q.replace(/\s/g, '');
-  let a = S.items.filter(it => (!S.route || it.route === S.route) && (!q || (it.k + it.route).includes(q)));
-  if (S.sort === 'cheap') a.sort((x, y) => (pv(x) ?? 1e9) - (pv(y) ?? 1e9) || x.k.localeCompare(y.k, 'ko'));
+  let a = S.items.filter(it => (!S.route || it.route === S.route) && (!q || (it.k + it.route).includes(q)) && (S.fuel !== 'ev' || hasEV(it)));
+  if (S.sort === 'cheap' && S.fuel === 'ev') a.sort((x, y) => (S.ev[y.k]?.avail ?? -1) - (S.ev[x.k]?.avail ?? -1) || x.k.localeCompare(y.k, 'ko'));
+  else if (S.sort === 'cheap') a.sort((x, y) => (pv(x) ?? 1e9) - (pv(y) ?? 1e9) || x.k.localeCompare(y.k, 'ko'));
   else if (S.sort === 'near' && S.me) a.sort((x, y) => (distTo(x) ?? 1e9) - (distTo(y) ?? 1e9));
   else a.sort((x, y) => (x.route + x.k).localeCompare(y.route + y.k, 'ko'));
   return a;
 }
 
-function render() { drawMap(); if (S.drive) renderDrive(); else if (S.sel) renderDetail(S.sel); else renderList(); }
+function render() { drawMap(); if (S.drive) renderDrive(); else if (S.selPlace) renderPlace(S.selPlace); else if (S.sel) renderDetail(S.sel); else renderList(); }
+
+// ---------- 장소 찾기 (T맵 장소 검색: 주소·건물·식당·관광지·현장 등 무엇이든) ----------
+S.places = []; S.plState = 'idle'; S.plSeq = 0; S.selPlace = null;
+const placeAddr = p => [p.upperAddrName, p.middleAddrName, p.lowerAddrName].filter(Boolean).join(' ') + (p.roadName ? ` (${p.roadName}${p.firstBuildNo && p.firstBuildNo !== '0' ? ' ' + p.firstBuildNo + (p.secondBuildNo && p.secondBuildNo !== '0' ? '-' + p.secondBuildNo : '') : ''})` : '');
+async function searchPlaces(q) {
+  const seq = ++S.plSeq;
+  if (!q || q.length < 2) { S.places = []; S.plState = 'idle'; return; }
+  if (!navigator.onLine) { S.places = []; S.plState = 'offline'; if (!S.drive && !S.sel && !S.selPlace) renderList(); return; }
+  S.plState = 'loading'; if (!S.drive && !S.sel && !S.selPlace) renderList();
+  try {
+    const c = S.me || M.center?.();
+    const r = await fetch(`https://apis.openapi.sk.com/tmap/pois?version=1&count=20&searchKeyword=${encodeURIComponent(q)}${c ? `&centerLat=${c[0]}&centerLon=${c[1]}` : ''}&appKey=${TMAP_KEY}`);
+    if (r.status === 429) throw new Error('quota');
+    if (r.status !== 204 && !r.ok) throw new Error('HTTP ' + r.status);
+    const pois = r.status === 204 ? [] : ((await r.json())?.searchPoiInfo?.pois?.poi || []);
+    const seen = new Set(), list = [];
+    for (const p of pois) {
+      const lat = parseFloat(p.noorLat), lng = parseFloat(p.noorLon); if (!(lat > 33 && lat < 39 && lng > 124 && lng < 132)) continue;
+      const addr = placeAddr(p), key = p.name + '|' + addr; if (seen.has(key)) continue; seen.add(key);
+      list.push({k: 'P:' + p.id, id: p.id, place: true, exact: true, label: p.name, base: p.name, dir: '', lat, lng, addr, tel: (p.telNo || '').trim(),
+        cat: [p.upperBizName, p.middleBizName, p.lowerBizName].filter(x => x && x !== '기타').slice(-2).join(' · ').replace(/\\+\//g, '/')});
+    }
+    if (S.me) list.sort((a, b) => distTo(a) - distTo(b));
+    if (seq !== S.plSeq) return;
+    S.places = list; S.plState = list.length ? 'done' : 'empty';
+  } catch (e) { if (seq !== S.plSeq) return; S.places = []; S.plState = e.message === 'quota' ? 'quota' : 'error'; }
+  drawMap();
+  if (!S.drive && !S.sel && !S.selPlace) renderList();
+  // 찾은 휴게소가 없고 장소만 있으면 지도를 장소들로 맞춤
+  if (S.places.length && !filtered().length && M.ready) M.fit(S.places.slice(0, 10).map(p => [p.lat, p.lng]), innerHeight * .66);
+}
+function placeRows() {
+  if (!S.q || S.q.length < 2) return '';
+  const head = `<div class="sec" style="margin:14px 8px 2px"><h2>장소 ${S.places.length ? `<small>${S.places.length}곳 · T맵 검색</small>` : ''}</h2></div>`;
+  if (S.plState === 'loading') return head + '<div class="empty">장소를 찾고 있어요…</div>';
+  if (S.plState === 'offline') return head + '<div class="empty">인터넷이 연결되면 장소를 찾을 수 있어요.</div>';
+  if (S.plState === 'quota') return head + '<div class="err" style="padding:12px">장소 찾기 사용량이 오늘 다 찼어요. 내일 다시 해 주세요.</div>';
+  if (S.plState === 'error') return head + '<div class="err" style="padding:12px">장소를 찾지 못했어요. 잠시 후 다시 해 주세요.</div>';
+  if (S.plState === 'empty') return head + '<div class="empty">찾는 장소가 없어요. 이름이나 주소를 다시 확인해 주세요.</div>';
+  return head + S.places.map(p => { const d = distTo(p);
+    return `<button class="row" data-pl="${esc(p.k)}" type="button"><div class="nm"><b>${esc(p.label)}</b><small>${p.cat ? esc(p.cat) + ' · ' : ''}${esc(p.addr)}</small></div><div class="pr">${d != null ? `<b style="font-size:1rem">${fmtKm(d)}</b><small>직선</small>` : '<small>보기 ›</small>'}</div></button>`; }).join('');
+}
+function renderPlace(p) {
+  const d = distTo(p);
+  $('#view').innerHTML = `
+    <div class="head">
+      <button class="back" id="back" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>찾은 결과로</button>
+      <h1>${esc(p.label)}</h1>
+      <div class="meta">${p.cat ? `<span>${esc(p.cat)}</span>` : ''}${d != null ? `<span>· 여기서 ${distLabel(p, d)}${roadMin(p) != null ? `, 약 ${roadMin(p)}분` : ''}</span>` : ''}</div>
+    </div>
+    <div class="body">
+      ${d == null ? '<div class="info">내 위치 버튼을 누르면 여기까지 거리를 알려드려요.</div>' : ''}
+      ${navBtns(p)}
+      ${p.tel ? `<div class="btns"><a class="big" href="tel:${esc(p.tel.replace(/[^\d-]/g, ''))}">전화 걸기 ${esc(p.tel)}</a></div>` : ''}
+      <div class="sec"><h2>주소</h2><div class="kv">${esc(p.addr || '–')}</div></div>
+      <p class="note">장소 정보는 T맵 검색 결과예요.</p>
+    </div>`;
+  if (S.me) updateRoad([p], () => { if (S.selPlace?.k === p.k && !S.drive) renderPlace(p); });
+}
+function openPlace(p) {
+  if (S.drive) stopDrive(true);
+  S.selPlace = p; S.sel = null; setH('56vh'); render();
+  if (M.ready) M.go(p.lat, p.lng, Math.max(M.z(), 14), innerHeight * .56);
+}
 
 function drawMap() {
+  if (!M.ready) return;
   marks.forEach(m => m.remove()); marks = [];
   const list = filtered(), vals = list.map(pv).filter(v => v != null).sort((a, b) => a - b);
   const cut = vals.length ? vals[Math.max(0, Math.floor(vals.length * 0.1) - 1)] : -1;
   for (const it of list) {
     if (it.lat == null) continue;
     const v = pv(it), sel = S.sel?.k === it.k;
-    const el = document.createElement('div');
-    el.className = ['mk', v == null ? 'nf' : '', v != null && v <= cut ? 'cheap' : '', sel ? 'sel' : ''].join(' ');
-    el.title = it.k;
-    el.innerHTML = `<div class="pill">${v != null ? v.toLocaleString('ko-KR') : esc(it.base)}</div><div class="dot"></div>`;
-    el.style.zIndex = sel ? 3 : v != null ? 2 : 1;
-    el.addEventListener('click', e => { e.stopPropagation(); open(it); });
-    marks.push(new maplibregl.Marker({element: el, anchor: 'center'}).setLngLat([it.lng, it.lat]).addTo(map));
+    const ev = S.fuel === 'ev', e = S.ev[it.k];
+    const cls = ['mk', ev ? 'ev' : v == null ? 'nf' : '', !ev && v != null && v <= cut ? 'cheap' : '', sel ? 'sel' : ''].join(' ');
+    const label = ev ? `${BOLT}${e?.total ? `${e.avail}/${e.total}` : '충전'}` : v != null ? v.toLocaleString('ko-KR') : esc(it.base);
+    const html = `<div class="${cls}" data-mk="${esc(it.k)}" title="${esc(it.k)}"><div class="pill">${label}</div><div class="dot"></div></div>`;
+    marks.push(M.marker(it.lat, it.lng, html, sel ? 30 : (ev || v != null) ? 20 : 10));
+  }
+  // 찾은 장소 (보라색 표시, 이름이 항상 보임)
+  if (S.q && S.places.length) for (const p of S.places) {
+    const sel = S.selPlace?.k === p.k, nm = p.label.length > 12 ? p.label.slice(0, 11) + '…' : p.label;
+    marks.push(M.marker(p.lat, p.lng, `<div class="mk pl${sel ? ' sel' : ''}" data-pl="${esc(p.k)}" title="${esc(p.label)}"><div class="pill">${esc(nm)}</div><div class="dot"></div></div>`, sel ? 40 : 25));
   }
 }
 
-function setH(h) { $('#sheet').style.setProperty('--h', h); $('#acts').style.bottom = `calc(${h} + 10px)`; S.h = h; }
+// 아이폰 사파리는 주소창 때문에 vh가 실제보다 커서 목록이 가려짐 → 지원되면 dvh(실제 보이는 높이) 사용
+const DVH = window.CSS?.supports?.('height', '1dvh');
+function setH(h) { const v = DVH ? h.replace('vh', 'dvh') : h; $('#sheet').style.setProperty('--h', v); $('#acts').style.bottom = `calc(${v} + 10px)`; S.h = h; }
 const timeStr = () => S.loaded ? S.loaded.toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'}) : '';
+// 도로공사가 "인증키콜수제한" 등으로 막았을 때는 사용량 초과라고 분명히 알림 (옛 가격은 절대 안 보임)
+const errMsg = () => !navigator.onLine || S.fuelErr === '인터넷 연결 없음' ? '인터넷 연결이 없어 기름값을 표시하지 않아요. 연결되면 바로 새 가격을 받아요.'
+  : /콜수|제한|인증키|한도/.test(S.fuelErr || '') ? '도로공사 가격 정보를 잠시 받을 수 없어요 (사용량 초과). 옛 가격은 보여드리지 않아요. 잠시 후 새로고침(↻)을 눌러 주세요.'
+  : '기름값을 불러오지 못해 가격을 보여드리지 않았어요. 오른쪽 위 새로고침(↻)을 눌러 주세요.';
+const BOLT = '<svg class="bolt" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>';
 const priceRight = it => {
+  if (S.fuel === 'ev') return evSummary(it);
   const v = pv(it), f = it.fuel?.[S.fuel];
   if (S.fuelErr) return `<small>가격 확인 불가</small>`;
   if (v != null) return `<b>${won(v)}</b>`;
@@ -428,46 +678,134 @@ function renderList() {
   const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
   const allV = S.items.map(pv).filter(v => v != null), natMin = allV.length ? Math.min(...allV) : null;
   const nFuel = list.filter(it => it.fuel).length;
-  if (S.me && S.sort === 'near') updateRoad(list.slice(0, 8), () => { if (!S.drive && !S.sel) { const b = $('.body'), y = b?.scrollTop; renderList(); if ($('.body')) $('.body').scrollTop = y; } });
+  const reList = () => { if (!S.drive && !S.sel) { const b = $('.body'), y = b?.scrollTop; renderList(); if ($('.body')) $('.body').scrollTop = y; } };
+  if (S.me && S.sort === 'near') updateRoad(list.slice(0, 8), reList);
+  if (S.fuel === 'ev') { let t; list.slice(0, 12).forEach(it => loadEV(it, () => { clearTimeout(t); t = setTimeout(() => { reList(); drawMap(); }, 300); })); }
   const rows = list.slice(0, S.limit).map(it => {
     const v = pv(it), d = distTo(it);
-    return `<button class="row" data-k="${esc(it.k)}" type="button"><div class="nm"><b>${esc(it.base)}${it.dir ? `<span class="badge">${esc(it.dir)} 방향</span>` : ''}${v != null && v === natMin ? '<span class="badge g">전국 최저</span>' : ''}</b><small>${esc(it.route || '')}${d != null ? ` · ${distLabel(it, d)}` : ''}${it.rep ? ` · ${esc(it.rep.batchMenu)}` : ''}</small></div><div class="pr ${v != null && v === natMin ? 'cheap' : ''}">${priceRight(it)}</div></button>`;
+    return `<button class="row" data-k="${esc(it.k)}" type="button"><div class="nm"><b>${esc(it.base)}${it.dir ? `<span class="badge">${esc(it.dir)} 방향</span>` : ''}${v != null && v === natMin ? '<span class="badge g">전국 최저</span>' : ''}${S.fuel !== 'ev' && hasEV(it) ? `<span class="badge ev">${BOLT}전기차</span>` : ''}</b><small>${esc(it.route || '')}${d != null ? ` · ${distLabel(it, d)}` : ''}${it.rep ? ` · ${esc(it.rep.batchMenu)}` : ''}</small></div><div class="pr ${v != null && v === natMin ? 'cheap' : ''}">${priceRight(it)}</div></button>`;
   }).join('');
   $('#view').innerHTML = `
     <div class="head">
       <h1>${S.q ? `‘${esc(S.q)}’ 찾은 결과` : S.route ? esc(S.route) : '전국 고속도로 휴게소'}</h1>
-      <div class="meta"><span>휴게소 ${list.length}곳 · 주유소 ${nFuel}곳</span>${timeStr() ? `<span>· ${timeStr()} 기준 가격</span>` : ''}</div>
+      ${S.q ? `<div class="meta"><span>휴게소 ${list.length}곳${S.plState === 'done' ? ` · 장소 ${S.places.length}곳` : ''}</span>${!S.me ? '<span>· 내 위치를 켜면 가까운 곳부터 보여요</span>' : ''}</div>` : S.fuel === 'ev' ? `<div class="meta"><span>전기차 충전소가 있는 휴게소 ${list.length}곳</span><span>· 충전기 상태는 실시간(T맵)</span></div>`
+      : `<div class="meta"><span>휴게소 ${list.length}곳 · 주유소 ${nFuel}곳</span>${timeStr() ? `<span>· ${timeStr()} 기준 가격</span>` : ''}</div>
       <div class="stats">
         <div class="stat g"><span>${FUEL[S.fuel]} 가장 쌈</span><b>${min != null ? won(min) : '–'}</b></div>
         <div class="stat"><span>평균</span><b>${avg != null ? won(avg) : '–'}</b></div>
         <div class="stat"><span>가장 비쌈</span><b>${max != null ? won(max) : '–'}</b></div>
-      </div>
-      <div class="sorts">
-        <button type="button" data-s="cheap" aria-pressed="${S.sort === 'cheap'}">싼 순서</button>
+      </div>`}
+      ${S.q ? '' : `<div class="sorts">
+        <button type="button" data-s="cheap" aria-pressed="${S.sort === 'cheap'}">${S.fuel === 'ev' ? '빈 충전기 순' : '싼 순서'}</button>
         <button type="button" data-s="near" aria-pressed="${S.sort === 'near'}">가까운 순서</button>
         <button type="button" data-s="route" aria-pressed="${S.sort === 'route'}">도로별</button>
-      </div>
+      </div>`}
     </div>
     <div class="body">
-      ${S.fuelErr ? `<div class="banner">기름값을 불러오지 못해 가격을 보여드리지 않았어요. 오른쪽 위 새로고침(↻)을 눌러 주세요.</div>` : ''}
+      ${S.fuelErr ? `<div class="banner">${errMsg()}</div>` : ''}
       ${S.sort === 'near' && !S.me ? `<div class="info">가까운 순서로 보려면 <b>내 위치</b> 버튼을 누르고 위치 사용을 허용해 주세요.</div>` : ''}
-      ${rows || '<div class="empty">찾는 휴게소가 없어요. 이름을 다시 확인해 주세요.</div>'}
+      ${S.q && rows ? `<div class="sec" style="margin:6px 8px 2px"><h2>휴게소 <small>${list.length}곳</small></h2></div>` : ''}
+      ${rows || (S.q ? '' : S.items.length ? '<div class="empty">찾는 휴게소가 없어요. 이름을 다시 확인해 주세요.</div>' : '<div class="empty">휴게소 정보를 받지 못했어요. 위 칸에서 장소나 주소는 찾을 수 있어요.</div>')}
       ${list.length > S.limit ? `<button class="more" id="more" type="button">더 보기 (${list.length - S.limit}곳 더)</button>` : ''}
-      <p class="note">기름값은 한국도로공사가 알려주는 휴게소 주유소 가격을 그대로 보여드려요. 현장 가격과 다를 수 있어요.<br>지도 © <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+      ${placeRows()}
+      <p class="note">기름값은 한국도로공사가 알려주는 휴게소 주유소 가격을 그대로 보여드려요. 현장 가격과 다를 수 있어요.<br>${M.kind === 'osm' ? '지도 © <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' : '지도 © TMAP'}</p>
     </div>`;
 }
 
 // T맵 길안내: 안드로이드는 T맵이 없으면 설치 화면으로, 아이폰은 T맵 앱을 바로 엶
 // 도로공사 공식 좌표가 있는 휴게소만 좌표로 안내. 좌표가 대략적인 곳은 T맵이 이름으로 직접 찾게 해
 // 반대 방향 휴게소나 엉뚱한 위치로 안내되지 않게 함
+// 이름으로 찾을 때는 길안내 앱들이 쓰는 표기("오산휴게소 봉담방향")로 보냄
+const searchName = it => it.base + '휴게소' + (it.dir ? ` ${it.dir}방향` : '');
 function tmapUrl(it) {
-  const name = encodeURIComponent(it.base + (it.dir ? `(${it.dir})` : '') + '휴게소');
-  const q = it.exact ? `route?goalname=${name}&goalx=${it.lng}&goaly=${it.lat}` : `search?name=${name}`;
+  const name = encodeURIComponent(it.label || (it.base + (it.dir ? `(${it.dir})` : '') + '휴게소'));
+  const q = it.exact ? `route?goalname=${name}&goalx=${it.lng}&goaly=${it.lat}` : `search?name=${encodeURIComponent(searchName(it))}`;
   return isAndroid ? `intent://${q}#Intent;scheme=tmap;package=com.skt.tmap.ku;end` : `tmap://${q}`;
 }
-const kakaoUrl = it => `https://map.kakao.com/link/to/${encodeURIComponent(it.base + (it.dir ? '(' + it.dir + ')' : '') + '휴게소')},${it.lat},${it.lng}`;
-const navBtns = it => `<div class="btns two"><a class="big tmap" href="${esc(tmapUrl(it))}">T맵으로 길안내</a>${it.exact ? `<a class="big" href="${esc(kakaoUrl(it))}" target="_blank" rel="noopener">카카오맵</a>` : `<a class="big" href="https://map.kakao.com/link/search/${encodeURIComponent(it.base + (it.dir ? '(' + it.dir + ')' : '') + '휴게소')}" target="_blank" rel="noopener">카카오맵</a>`}</div>
-  ${it.exact ? '' : `<p class="note" style="margin-top:6px">이 휴게소는 공식 좌표가 없어서 지도 위치가 대략적이에요. 길안내는 T맵이 휴게소 이름으로 정확한 위치를 찾아 안내해요.</p>`}`;
+// 카카오맵·네이버지도 길안내 (공식 좌표가 없는 곳은 각 앱이 휴게소 이름으로 직접 찾게 함)
+const fullName = it => it.label || (it.base + (it.dir ? `(${it.dir})` : '') + '휴게소');
+const APPNAME = encodeURIComponent(location.hostname || 'hw-map');
+function kakaoUrl(it) {
+  const q = it.exact ? `route?ep=${it.lat},${it.lng}&by=CAR` : `search?q=${encodeURIComponent(searchName(it))}`;
+  if (isAndroid) return `intent://${q}#Intent;scheme=kakaomap;package=net.daum.android.map;end`;
+  if (isIOS) return `kakaomap://${q}`;
+  return it.exact ? `https://map.kakao.com/link/to/${encodeURIComponent(fullName(it))},${it.lat},${it.lng}` : `https://map.kakao.com/link/search/${encodeURIComponent(searchName(it))}`;
+}
+function naverUrl(it) {
+  const q = it.exact ? `navigation?dlat=${it.lat}&dlng=${it.lng}&dname=${encodeURIComponent(fullName(it))}&appname=${APPNAME}` : `search?query=${encodeURIComponent(searchName(it))}&appname=${APPNAME}`;
+  if (isAndroid) return `intent://${q}#Intent;scheme=nmap;package=com.nhn.android.nmap;end`;
+  if (isIOS) return `nmap://${q}`;
+  return `https://map.naver.com/p/search/${encodeURIComponent(searchName(it))}`;
+}
+const NAVI = {tmap: ['T맵', 'tmap', tmapUrl], kakao: ['카카오맵', 'kakao', kakaoUrl], naver: ['네이버지도', 'naver', naverUrl]};
+const myNavi = () => NAVI[store('navi')] ? store('navi') : 'tmap';
+const naviBtn = (it, id, label) => `<a class="big ${NAVI[id][1]}" data-navi="${id}" href="${esc(NAVI[id][2](it))}"${isIOS || isAndroid ? '' : ' target="_blank" rel="noopener"'}>${label || NAVI[id][0] + ' 길안내'}</a>`;
+const navBtns = it => {
+  const first = myNavi(), others = Object.keys(NAVI).filter(k => k !== first);
+  return `<div class="btns">${naviBtn(it, first)}</div><div class="btns two" style="margin-top:8px">${others.map(k => naviBtn(it, k, NAVI[k][0])).join('')}</div>
+  ${it.exact ? '' : `<p class="note" style="margin-top:6px">이 휴게소는 공식 좌표가 없어 지도 위치가 대략적이에요. 길안내 앱이 휴게소 이름으로 정확한 위치를 찾아 안내해요.</p>`}`;
+};
+
+// ---------- 음식 판매 시간: T맵에 영업시간이 적힌 가게만 판단 (추측해서 표시하지 않음) ----------
+S.food = {};
+const FOODRE = /음식|식당|한식|중식|일식|양식|분식|패스트|카페|커피|제과|베이커리|치킨|피자|햄버거|도넛|아이스크림|푸드/;
+// "[영업시간]매일 08:00~20:00;" 또는 "[영업시간]24시간영업;" 만 해석. 다른 형식은 시간 글자만 보여주고 판매 여부는 판단 안 함
+function parseHours(add) {
+  const m = String(add || '').match(/\[영업시간\]([^;]*)/); if (!m) return null;
+  const t = m[1].trim();
+  if (/24시간/.test(t)) return {all: true, text: '24시간'};
+  const h = t.match(/^매일\s*(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})$/);
+  if (!h) return {text: t};
+  const o = +h[1] * 60 + +h[2], c = +h[3] * 60 + +h[4];
+  if (o === c) return {all: true, text: '24시간'};
+  return {o, c, text: `${h[1].padStart(2, '0')}:${h[2]}~${h[3].padStart(2, '0')}:${h[4]}`};
+}
+function openNow(hr, d = new Date()) {
+  if (!hr || (hr.o == null && !hr.all)) return null;
+  if (hr.all) return {open: true};
+  const n = d.getHours() * 60 + d.getMinutes(), hhmm = x => `${String(Math.floor(x / 60) % 24).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
+  const open = hr.c > hr.o ? (n >= hr.o && n < hr.c) : (n >= hr.o || n < hr.c);   // 자정을 넘기는 영업도 처리
+  return open ? {open: true, until: hhmm(hr.c)} : {open: false, next: (n < hr.o ? '오늘 ' : '내일 ') + hhmm(hr.o)};
+}
+async function loadFood(it, after) {
+  if (!TMAP_KEY || it.lat == null || S.food[it.k]?.busy) return;
+  S.food[it.k] = {busy: true};
+  try {
+    const r = await fetch(`https://apis.openapi.sk.com/tmap/pois?version=1&count=30&searchKeyword=${encodeURIComponent(searchName(it))}&centerLat=${it.lat}&centerLon=${it.lng}&appKey=${TMAP_KEY}`);
+    const ps = r.status === 204 ? [] : r.ok ? ((await r.json())?.searchPoiInfo?.pois?.poi || []) : null;
+    if (!ps) throw new Error('HTTP ' + r.status);
+    const norm = s => String(s || '').replace(/\s/g, '');
+    // 이 휴게소 안의 음식 가게만: 이름에 휴게소 이름 포함, 방향이 있으면 방향도 일치, 휴게소에서 1km 이내
+    const shops = ps.filter(p => FOODRE.test((p.middleBizName || '') + (p.lowerBizName || '')) && !/주유|충전|주차|화장실/.test(p.name)
+      && norm(p.name).includes(it.base) && (!it.dir || norm(p.name).includes(it.dir)) && distTo(it, [+p.noorLat, +p.noorLon]) <= 1);
+    const uniq = [...new Map(shops.map(p => [p.id, p])).values()].slice(0, 8);
+    const ds = await Promise.all(uniq.map(async p => { try { const d = (await (await fetch(`https://apis.openapi.sk.com/tmap/pois/${encodeURIComponent(p.id)}?version=1&resCoordType=WGS84GEO&appKey=${TMAP_KEY}`)).json()).poiDetailInfo;
+      return {name: p.name.replace(/\[[^\]]*\]$/, ''), hr: parseHours(d?.additionalInfo)}; } catch { return {name: p.name, hr: null}; } }));
+    S.food[it.k] = {at: Date.now(), shops: ds.filter(s => s.hr)};
+  } catch { S.food[it.k] = {at: Date.now(), err: true, shops: []}; }
+  after && after();
+}
+function foodSection(it, tel) {
+  const f = S.food[it.k], now = new Date();
+  const call = '', ask = tel ? '위 <b>전화 걸기</b>로 확인하세요' : '휴게소에 전화로 확인하세요';
+  const head = '<div class="sec"><h2>음식 판매 시간 <small>T맵에 시간이 등록된 가게만</small></h2>';
+  if (!f || f.busy) return head + '<div class="empty" style="padding:10px">판매 시간을 확인하고 있어요…</div></div>';
+  const rows = (f.shops || []).map(s => { const st = openNow(s.hr, now);
+    const badge = st == null ? '<span class="badge">판매 여부 확인 불가</span>' : st.open ? '<span class="badge g">지금 판매 중</span>' : `<span class="badge">판매 종료 · ${st.next}부터</span>`;
+    return `<div class="menu"><div><b>${esc(s.name)}</b><p>영업시간 ${esc(s.hr.text)} · T맵</p></div><div class="pr">${badge}</div></div>`; }).join('');
+  return head + (rows ? rows + `<p class="note" style="margin:6px 0 0">위 가게만 확인된 시간이에요. 푸드코트(식당가)는 시간 정보가 없어요 — 늦은 시간엔 ${ask}.</p>`
+    : `<div class="info">판매 시간 정보 없음 — 늦은 시간엔 ${ask}.</div>`) + '</div>' + call;
+}
+
+function evSection(it) {
+  const e = S.ev[it.k];
+  const head = `<div class="sec" style="margin-top:14px"><h2><span>${BOLT}전기차 충전</span> ${e?.at && !e.busy ? `<small>${new Date(e.at).toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'})} 기준 · T맵</small>` : ''}</h2>`;
+  if (!e || (e.busy && !e.total && !e.err)) return head + '<div class="empty" style="padding:10px">충전기 상태를 확인하고 있어요…</div></div>';
+  if (e.err) return head + '<div class="err" style="padding:10px">충전기 상태를 불러오지 못했어요. 충전소는 있어요.</div></div>';
+  if (!e.total) return head + '<div class="info">충전소는 있지만 충전기 정보가 아직 없어요.</div></div>';
+  return head + `<div class="evbox"><div class="${e.avail ? 'ok' : ''}"><span>사용 가능</span><b>${e.avail}대</b></div><div><span>충전 중</span><b>${e.charging}대</b></div><div><span>점검·확인 불가</span><b>${e.off}대</b></div></div>
+    <p class="kv" style="margin:8px 0 0">충전기 ${e.total}대 (급속 ${e.fast} · 완속 ${e.slow})${e.types ? ` · ${esc(e.types)}` : ''}${e.fee ? `<br>요금 ${esc(e.fee)}` : ''}</p></div>`;
+}
 
 function renderDetail(it) {
   const f = it.fuel, c = it.conv, d = distTo(it);
@@ -492,18 +830,22 @@ function renderDetail(it) {
     <div class="head">
       <button class="back" id="back" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>${S.drive ? '주행 모드로' : '목록으로'}</button>
       <h1>${esc(it.base)} 휴게소${it.dir ? ` <span class="badge" style="font-size:.8rem">${esc(it.dir)} 방향</span>` : ''}</h1>
-      <div class="meta"><span>${esc(it.route || '')}</span>${d != null ? `<span>· 여기서 ${distLabel(it, d)}${R.m[it.k]?.min != null ? `, 약 ${R.m[it.k].min}분` : ''}</span>` : ''}${f ? `<span>· ${esc(OIL[f.raw.oilCompany] || f.raw.oilCompany || '')}</span>` : ''}</div>
+      <div class="meta"><span>${esc(it.route || '')}</span>${d != null ? `<span>· 여기서 ${distLabel(it, d)}${roadMin(it) != null ? `, 약 ${roadMin(it)}분` : ''}</span>` : ''}${f ? `<span>· ${esc(OIL[f.raw.oilCompany] || f.raw.oilCompany || '')}</span>` : ''}</div>
     </div>
     <div class="body">
-      ${S.fuelErr ? `<div class="banner">기름값을 불러오지 못했어요. 새로고침(↻)을 눌러 주세요.</div>` : f ? `<div class="fuels">${fuelBox('gas')}${fuelBox('dsl')}${fuelBox('lpg')}</div><p class="note" style="margin-top:2px">${timeStr()} 기준 · 한국도로공사 제공 가격</p>` : `<div class="info">이 휴게소에는 주유소가 없어요</div>`}
+      ${S.fuelErr ? `<div class="banner">${errMsg()}</div>` : f ? `<div class="fuels">${fuelBox('gas')}${fuelBox('dsl')}${fuelBox('lpg')}</div><p class="note" style="margin-top:2px">${timeStr()} 기준 · 한국도로공사 제공 가격</p>` : `<div class="info">이 휴게소에는 주유소가 없어요</div>`}
+      ${hasEV(it) ? evSection(it) : ''}
       ${navBtns(it)}
       ${tel ? `<div class="btns"><a class="big" href="tel:${esc(tel.replace(/[^\d-]/g, ''))}">전화 걸기 ${esc(tel)}</a></div>` : ''}
       ${it.rep ? `<div class="sec"><h2>대표 음식</h2><div class="menu"><b>${esc(it.rep.batchMenu)}</b><div class="pr">${esc(String(it.rep.salePrice || '').replace('￦', '') + (/\d$/.test(it.rep.salePrice || '') ? '원' : ''))}</div></div></div>` : ''}
+      ${foodSection(it, tel)}
       <div class="sec"><h2>파는 음식 ${Array.isArray(menu) && menu.length ? `<small>${menu.length}가지</small>` : ''}</h2>${menuHtml}</div>
       ${fac.length || brands.length || c?.maintenanceYn === 'O' || c?.truckSaYn === 'O' ? `<div class="sec"><h2>편의시설</h2><div class="tags">${[...fac, ...brands, c?.maintenanceYn === 'O' ? '경정비' : '', c?.truckSaYn === 'O' ? '화물차 쉼터' : ''].filter(Boolean).map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div></div>` : ''}
       ${addr ? `<div class="sec"><h2>주소</h2><div class="kv">${esc(addr)}</div></div>` : ''}
     </div>`;
   if (menu === undefined) loadMenu(it);
+  if (S.food[it.k] === undefined) loadFood(it, () => { if (S.sel?.k === it.k && !S.drive) { const b = $('.body'), y = b?.scrollTop; renderDetail(it); if ($('.body')) $('.body').scrollTop = y; } });
+  if (hasEV(it)) loadEV(it, () => { if (S.sel?.k === it.k && !S.drive) { const b = $('.body'), y = b?.scrollTop; renderDetail(it); if ($('.body')) $('.body').scrollTop = y; } });
   if (S.me && !R.m[it.k]) updateRoad([it], () => { if (S.sel?.k === it.k && !S.drive) { const b = $('.body'), y = b?.scrollTop; renderDetail(it); if ($('.body')) $('.body').scrollTop = y; } });
 }
 
@@ -523,19 +865,18 @@ async function loadMenu(it) {
 function open(it) {
   if (S.drive) stopDrive(true);
   S.sel = it; setH('64vh'); render();
-  if (it.lat != null) map.flyTo({center: [it.lng, it.lat], zoom: Math.max(map.getZoom(), 11), padding: {top: 200, bottom: innerHeight * .64, left: 0, right: 0}, duration: 600});
+  if (it.lat != null && M.ready) M.go(it.lat, it.lng, Math.max(M.z(), 11), innerHeight * .64);
 }
 
 // ---------- 내 위치 · 주행 모드 ----------
 let watchId = null, lastFix = null, wake = null;
 function meMark() {
-  if (!S.me) return;
+  if (!S.me || !M.ready) return;
   if (!meMarker) {
-    meEl = document.createElement('div'); meEl.className = 'me';
-    meEl.innerHTML = '<div class="halo"></div><div class="core"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2 20 21 12 17 4 21z"/></svg></div><div class="lbl">내 위치</div>';
-    meMarker = new maplibregl.Marker({element: meEl, anchor: 'center'}).setLngLat([S.me[1], S.me[0]]).addTo(map);
-    meEl.parentElement && (meEl.style.zIndex = 5);
-  } else meMarker.setLngLat([S.me[1], S.me[0]]);
+    meMarker = M.marker(S.me[0], S.me[1], '<div class="me" id="meEl"><div class="halo"></div><div class="core"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2 20 21 12 17 4 21z"/></svg></div><div class="lbl">내 위치</div></div>', 50);
+  } else meMarker.move(S.me[0], S.me[1]);
+  meEl = document.getElementById('meEl');
+  if (!meEl) return;
   meEl.classList.toggle('dir', S.heading != null);
   meEl.querySelector('.core svg').style.transform = `rotate(${S.heading || 0}deg)`;
 }
@@ -545,6 +886,16 @@ function onPos(p) {
   if (p.coords.heading != null && !isNaN(p.coords.heading) && (S.speed ?? 0) > 8) S.heading = p.coords.heading;
   else if (lastFix && distTo({lat: cur[0], lng: cur[1]}, lastFix) > 0.05) S.heading = bearing(lastFix, cur);
   if (!lastFix || distTo({lat: cur[0], lng: cur[1]}, lastFix) > 0.05) lastFix = cur;
+  // 달린 거리 누적 (GPS가 정확할 때만, 순간 튐 제외)
+  // 순간 튐은 "시간에 비해 말이 안 되는 속도(시속 250km 초과)"로 판단 → 터널 통과 후 큰 이동도 정상 반영
+  const ts = p.timestamp || Date.now();
+  if (S.prev && (p.coords.accuracy ?? 0) <= 60) {
+    const dk = distTo({lat: cur[0], lng: cur[1]}, S.prev), hrs = Math.max(ts - S.prevT, 1) / 3600000;
+    // 정차 중 GPS 흔들림만 빼고 더함 (시속 10km 이하 정체 구간도 정상 누적)
+    const still = (S.speed != null ? S.speed < 2 : dk < 0.008) && dk < 0.03;
+    if (!still && dk / hrs <= 250) S.odo += dk;
+  }
+  S.prev = cur; S.prevT = ts;
   S.me = cur; S.acc = p.coords.accuracy; S.fixAt = Date.now(); meMark();
 }
 function locate() {
@@ -552,19 +903,30 @@ function locate() {
   toast('내 위치를 찾고 있어요…');
   navigator.geolocation.getCurrentPosition(p => {
     onPos(p); S.sort = 'near';
-    map.flyTo({center: [S.me[1], S.me[0]], zoom: 10, padding: {top: 200, bottom: innerHeight * .42, left: 0, right: 0}, duration: 700});
+    if (M.ready) M.go(S.me[0], S.me[1], 11, innerHeight * .42);
     $('#toast').style.display = 'none'; render();
   }, err => toast(err.code === 1 ? '위치 사용이 꺼져 있어요. 휴대폰 설정에서 이 앱(또는 브라우저)의 위치를 허용해 주세요.' : '위치를 찾지 못했어요. 잠시 후 다시 눌러 주세요.'),
   {enableHighAccuracy: true, timeout: 15000, maximumAge: 0});
 }
+// 알림 소리: 아이폰은 진동이 안 되므로 소리로 알림 (주행 모드 버튼을 누를 때 소리 사용을 준비)
+let actx = null;
+function beep() {
+  try {
+    if (!actx) return;
+    [0, 0.35].forEach(t => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(0.0001, actx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.4, actx.currentTime + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + t + 0.25);
+      o.start(actx.currentTime + t); o.stop(actx.currentTime + t + 0.3); });
+  } catch {}
+}
 async function startDrive() {
   if (!navigator.geolocation) { toast('이 휴대폰에서는 위치를 확인할 수 없어요'); return; }
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume?.(); } catch {}
   S.drive = true; S.follow = true; S.sel = null; setH('48vh');
   $('#drive').classList.add('on'); $('#drive').lastChild.textContent = '주행 끝내기';
   try { wake = await navigator.wakeLock?.request('screen'); } catch {}
   watchId = navigator.geolocation.watchPosition(p => {
     onPos(p);
-    if (S.follow) map.easeTo({center: [S.me[1], S.me[0]], zoom: Math.max(map.getZoom(), 10.5), padding: {top: 200, bottom: innerHeight * .48, left: 0, right: 0}, duration: 800});
+    if (S.follow && M.ready) M.go(S.me[0], S.me[1], Math.max(M.z(), 11), innerHeight * .48);
     renderDrive();
   }, err => { toast(err.code === 1 ? '위치 사용이 꺼져 있어요. 휴대폰 설정에서 위치를 허용해 주세요.' : '위치를 찾는 중이에요…'); if (err.code === 1) stopDrive(); },
   {enableHighAccuracy: true, timeout: 20000, maximumAge: 0});
@@ -581,75 +943,101 @@ function stopDrive(silent) {
 document.addEventListener('visibilitychange', async () => { if (S.drive && document.visibilityState === 'visible') { try { wake = await navigator.wakeLock?.request('screen'); } catch {} } });
 
 // 주행 모드: 주유소만. 앞쪽(진행 방향 ±70°)과, 방향과 상관없이 가까운 주유소를 함께 보여줘 놓치는 곳이 없게 함
-const sellsFuel = it => it.fuel && (S.fuelErr || it.fuel[S.fuel].st !== 'na');
+const sellsFuel = it => S.fuel === 'ev' ? hasEV(it) : it.fuel && (S.fuelErr || it.fuel[S.fuel]?.st !== 'na');
 // 휴게소 이름의 방향(예: 기흥(부산)) → 그 도시 쪽으로 가는 차로. 내 진행 방향과 비교해 반대편 차로 주유소를 구분
 const CITY = {강릉:[37.75,128.88],공주:[36.45,127.12],광양:[34.94,127.7],구리:[37.59,127.13],기장:[35.24,129.22],남이:[36.6,127.42],논산:[36.19,127.1],당진:[36.89,126.63],대구:[35.87,128.6],대전:[36.35,127.38],동탄:[37.2,127.07],동해:[37.52,129.11],목포:[34.81,126.39],무안:[34.99,126.48],봉담:[37.22,126.95],부산:[35.18,129.08],삼척:[37.45,129.17],상주:[36.41,128.16],새만금:[35.8,126.55],서부산:[35.15,128.95],서울:[37.57,126.98],서천:[36.08,126.69],세종:[36.48,127.29],속초:[38.2,128.59],순천:[34.95,127.49],양양:[38.08,128.62],양평:[37.49,127.49],영덕:[36.41,129.37],영암:[34.8,126.7],영천:[35.97,128.94],완주:[35.9,127.16],울산:[35.54,129.31],원주:[37.34,127.92],익산:[35.95,126.96],인천:[37.46,126.71],일산:[37.66,126.77],장수:[35.65,127.52],전주:[35.82,127.15],제천:[37.13,128.19],창원:[35.23,128.68],천안:[36.81,127.11],청원:[36.64,127.49],청주:[36.64,127.49],춘천:[37.88,127.73],통영:[34.85,128.43],판교:[37.39,127.11],평택:[36.99,127.11],포천:[37.89,127.2],포항:[36.02,129.34],하남:[37.54,127.21],함양:[35.52,127.72]};
 function dirMatch(it) {   // true: 내 방향, false: 반대편 차로, null: 판단 불가(그대로 보여줌)
   if (S.heading == null || !it.dir || it.lat == null) return null;
   const c = it.dir === '광주' ? (it.lat > 36.8 ? [37.43, 127.26] : [35.16, 126.85]) : CITY[it.dir];
   if (!c || distTo(it, c) < 20) return null;
-  return Math.abs(((bearing([it.lat, it.lng], c) - S.heading) + 540) % 360 - 180) <= 90;
+  // 그 휴게소에 도착할 때 내가 달리는 방향 ≈ 내 위치→휴게소 방향 (분기점에서 도로를 갈아탈 때도 맞게 판단)
+  // 아주 가까우면(3km 이내) 지금 진행 방향을 씀
+  const d = distTo(it), travel = d > 3 ? bearing(S.me, [it.lat, it.lng]) : S.heading;
+  return Math.abs(((bearing([it.lat, it.lng], c) - travel) + 540) % 360 - 180) <= 90;
 }
 function driveLists() {
   if (!S.me) return {ahead: [], near: [], opp: []};
   const all = S.items.filter(it => it.lat != null && sellsFuel(it)).map(it => ({it, d: distTo(it), m: dirMatch(it)})).sort((x, y) => x.d - y.d);
-  const isAhead = x => S.heading == null ? true : (x.d < 0.5 || Math.abs(((bearing(S.me, [x.it.lat, x.it.lng]) - S.heading) + 540) % 360 - 180) <= 70);
-  const ahead = all.filter(x => x.d <= 150 && x.m !== false && isAhead(x)).slice(0, 6);
-  const near = S.heading == null ? [] : all.filter(x => x.d <= 30 && x.m !== false && !ahead.includes(x)).slice(0, 4);
+  // 뒤쪽(진행 방향과 100° 넘게 차이)만 뺌 — 분기점에서 옆으로 갈아탈 도로의 주유소도 후보에 넣기 위해
+  const isAhead = x => S.heading == null ? true : (x.d < 0.5 || Math.abs(((bearing(S.me, [x.it.lat, x.it.lng]) - S.heading) + 540) % 360 - 180) <= 100);
+  // 후보: 앞쪽·옆쪽, 반대편 차로 제외, 직선 200km 이내에서 가까운 12곳 → 도로 거리로 다시 정렬
+  const cand = all.filter(x => x.d <= 200 && x.m !== false && isAhead(x)).slice(0, 12);
+  const key = x => roadKm(x.it) ?? x.d;
+  // 가는 길로 확인된 주유소 먼저, 그다음 도로 거리 가까운 순 → 8곳 (어느 길로 가든 다음 주유소가 빠지지 않게)
+  const sorted = cand.slice().sort((a, b) => (R.onRoad[b.it.k] ? 1 : 0) - (R.onRoad[a.it.k] ? 1 : 0) || key(a) - key(b));
+  const ahead = sorted.slice(0, 8);
+  S.aheadKeys = new Set(ahead.map(x => x.it.k));
+  const near = S.heading == null ? [] : all.filter(x => x.d <= 30 && x.m !== false && !S.aheadKeys.has(x.it.k)).slice(0, 4);
   const opp = S.heading == null ? [] : all.filter(x => x.d <= 30 && x.m === false).slice(0, 6);
-  return {ahead, near, opp};
+  return {ahead, near, opp, cand};
 }
 const alerted = new Set();
 function driveCard(x, cls, mn) {
   const v = pv(x.it);
   return `<div class="drv ${cls} ${v != null && v === mn ? 'cheapest' : ''}">
-    <div class="t"><b>${esc(x.it.base)}${x.it.dir ? `<span class="badge">${esc(x.it.dir)} 방향</span>` : ''}</b><span class="km">${distLabel(x.it, x.d)}</span></div>
-    ${R.m[x.it.k]?.min != null ? `<div class="kv">약 ${R.m[x.it.k].min}분 걸려요</div>` : ''}
+    <div class="t"><b>${esc(x.it.base)}${x.it.dir ? `<span class="badge">${esc(x.it.dir)} 방향</span>` : ''}${R.onRoad[x.it.k] ? '<span class="badge g">가는 길</span>' : ''}</b><span class="km">${distLabel(x.it, x.d)}</span></div>
+    ${roadMin(x.it) != null ? `<div class="kv">약 ${roadMin(x.it)}분 걸려요</div>` : ''}
     <div class="p2"><span>${esc(x.it.route || '')}${v != null && v === mn ? ' · <b style="font-size:.85rem;color:var(--cheap)">앞쪽에서 가장 쌈</b>' : ''}</span>${v != null ? `<b>${won(v)}</b>` : `<span>${priceRight(x.it)}</span>`}</div>
-    <div class="btns two"><a class="big tmap" href="${esc(tmapUrl(x.it))}">T맵 길안내</a><button class="big" type="button" data-k="${esc(x.it.k)}">자세히</button></div></div>`;
+    <div class="btns two">${naviBtn(x.it, myNavi())}<button class="big" type="button" data-k="${esc(x.it.k)}">자세히</button></div></div>`;
 }
 function renderDrive() {
-  const {ahead, near, opp} = driveLists();
-  updateRoad([...ahead, ...near].map(x => x.it), () => S.drive && renderDrive());
+  const {ahead, near, opp, cand} = driveLists();
+  updateRoad([...cand, ...near].map(x => x.it), () => S.drive && renderDrive());
+  if (S.fuel === 'ev') ahead.slice(0, 3).forEach(x => loadEV(x.it, () => S.drive && renderDrive()));
   const dd = x => roadKm(x.it) ?? x.d;
-  ahead.sort((a, b) => dd(a) - dd(b));
   const vals = ahead.map(x => pv(x.it)).filter(v => v != null), mn = vals.length ? Math.min(...vals) : null;
   const stale = S.fixAt && Date.now() - S.fixAt > 30000;
   const weak = S.acc != null && S.acc > 100;
   const next = ahead[0];
-  if (next && dd(next) <= 5 && !alerted.has(next.it.k)) { alerted.add(next.it.k); try { navigator.vibrate?.([300, 150, 300]); } catch {} toast(`곧 주유소: ${next.it.base} ${distLabel(next.it, next.d)} 앞`); }
-  const status = !S.me ? '위치를 찾는 중이에요…' : S.heading == null ? '조금 움직이면 가는 방향을 알아내요 (지금은 가까운 순)' : '가는 방향 앞쪽 주유소예요';
+  const ev = S.fuel === 'ev', STN = ev ? '충전소' : '주유소';
+  if (next && dd(next) <= 5 && !alerted.has(next.it.k)) { alerted.add(next.it.k); try { navigator.vibrate?.([300, 150, 300]); } catch {} beep(); toast(`곧 ${STN}: ${next.it.base} ${distLabel(next.it, next.d)} 앞`); }
+  const status = !S.me ? '위치를 찾는 중이에요…' : S.heading == null ? '조금 움직이면 가는 방향을 알아내요 (지금은 가까운 순)' : `가는 방향 앞쪽 ${ev ? '전기차 충전소가 있는 휴게소' : '주유소'}예요`;
   $('#view').innerHTML = `
-    <div class="head"><h1>${next ? `다음 주유소까지 <span style="color:var(--acc)">${roadKm(next.it) != null ? fmtKm(roadKm(next.it)) : '직선 ' + fmtKm(next.d)}</span>` : '주행 모드'}</h1>
-      <div class="meta"><span>${status}</span>${timeStr() ? `<span>· ${timeStr()} 기준 ${FUEL[S.fuel]} 가격</span>` : ''}</div></div>
+    <div class="head"><h1>${next ? `다음 ${STN}까지 <span style="color:var(--acc)">${roadKm(next.it) != null ? fmtKm(roadKm(next.it)) : '직선 ' + fmtKm(next.d)}</span>` : '주행 모드'}</h1>
+      <div class="meta"><span>${status}</span>${ev ? '<span>· 충전기 상태 실시간(T맵)</span>' : timeStr() ? `<span>· ${timeStr()} 기준 ${FUEL[S.fuel]} 가격</span>` : ''}</div></div>
     <div class="body">
       ${stale ? `<div class="banner">GPS 위치가 30초 넘게 바뀌지 않았어요. 터널이나 지하에서는 위치가 늦을 수 있어요.</div>` : ''}
       ${weak ? `<div class="banner">GPS 신호가 약해요 (오차 약 ${Math.round(S.acc)}m). 거리가 정확하지 않을 수 있어요.</div>` : ''}
-      <div class="status">${S.acc != null ? `<span>GPS 오차 약 ${Math.round(S.acc)}m</span>` : ''}${S.speed != null ? `<span>속도 ${Math.round(S.speed)}km/h</span>` : ''}<span>${TMAP_KEY ? 'T맵 기준 도로 거리' : '도로 거리(T맵과 조금 다를 수 있음)'}</span>${!S.follow ? `<button class="big p" id="refollow" type="button" style="min-height:40px;font-size:.85rem;padding:0 14px">내 위치 따라가기</button>` : ''}</div>
+      <div class="status">${S.acc != null ? `<span>GPS 오차 약 ${Math.round(S.acc)}m</span>` : ''}${S.speed != null ? `<span>속도 ${Math.round(S.speed)}km/h</span>` : ''}${(() => { const ks = Object.keys(R.tm).filter(k => tmValid(k)); if (ks.length) { const at = Math.max(...ks.map(k => R.tm[k].at)); return `<span>T맵 기준 · ${Date.now() - at < 60000 ? '방금' : Math.round((Date.now() - at) / 60000) + '분 전'} 확인</span>`; } return `<span>${R.tmOffUntil > Date.now() ? 'T맵 하루 사용량 초과 · 도로 거리로 표시(T맵과 조금 다를 수 있음)' : TMAP_KEY ? 'T맵 거리 확인 중…' : '도로 거리(T맵과 조금 다를 수 있음)'}</span>`; })()}${!S.follow ? `<button class="big p" id="refollow" type="button" style="min-height:40px;font-size:.85rem;padding:0 14px">내 위치 따라가기</button>` : ''}</div>
       <div class="info">운전 중에는 화면을 만지지 마세요. 동승자가 쓰거나 정차 중에 확인해 주세요.</div>
-      ${S.fuelErr ? `<div class="banner">기름값을 불러오지 못했어요. 주유소 위치는 보여드려요. 새로고침(↻)을 눌러 주세요.</div>` : ''}
-      ${ahead.map((x, i) => driveCard(x, i === 0 ? 'first' : '', mn)).join('') || (S.me ? '<div class="empty">150km 안에 앞쪽 주유소가 없어요</div>' : '<div class="empty">위치 사용을 허용하면 앞쪽 주유소를 알려드려요</div>')}
-      ${near.length ? `<div class="sec" style="margin-top:6px"><h2>근처 다른 주유소 <small>다른 고속도로일 수 있어요</small></h2></div>${near.map(x => driveCard(x, '', -1)).join('')}` : ''}
+      ${(() => { const h = new Date().getHours(); return h >= 22 || h < 7 ? '<div class="info">밤 시간에는 음식을 팔지 않는 휴게소가 있어요. 식사하실 거면 들르기 전에 전화로 확인하세요.</div>' : ''; })()}
+      ${S.fuelErr ? `<div class="banner">${errMsg()} 주유소 위치는 보여드려요.</div>` : ''}
+      ${ahead.map((x, i) => driveCard(x, i === 0 ? 'first' : '', mn)).join('') || (S.me ? `<div class="empty">200km 안에 앞쪽 ${STN}가 없어요</div>` : `<div class="empty">위치 사용을 허용하면 앞쪽 ${STN}를 알려드려요</div>`)}
+      ${near.length ? `<div class="sec" style="margin-top:6px"><h2>근처 다른 ${STN} <small>다른 고속도로일 수 있어요</small></h2></div>${near.map(x => driveCard(x, '', -1)).join('')}` : ''}
       ${opp.length ? `<details class="sec"><summary style="font-weight:800;min-height:44px;display:flex;align-items:center">반대편 차로 주유소 ${opp.length}곳 (지금 방향에선 못 들어가요)</summary>${opp.map(x => `<div class="kv" style="padding:6px 0">${esc(x.it.base)} (${esc(x.it.dir)} 방향) · ${fmtKm(x.d)} · ${pv(x.it) != null ? won(pv(x.it)) : '–'}</div>`).join('')}</details>` : ''}
     </div>`;
 }
 
 // ---------- 이벤트 ----------
 $('#view').addEventListener('click', e => {
-  const k = e.target.closest('[data-k]'); if (k) { const it = S.items.find(i => i.k === k.dataset.k); if (it) open(it); return; }
+  const nv = e.target.closest('a[data-navi]');
+  if (nv) {   // 길안내 앱이 안 깔려 있으면 화면이 그대로 남음 → 설치 안내
+    const name = NAVI[nv.dataset.navi][0], store2 = isIOS ? 'App Store' : 'Play 스토어';
+    const t = setTimeout(() => { if (document.visibilityState === 'visible' && (isIOS || isAndroid)) toast(`${name}이(가) 열리지 않으면 ${store2}에서 ‘${name}’ 앱을 설치해 주세요`); }, 2500);
+    document.addEventListener('visibilitychange', () => clearTimeout(t), {once: true});
+    return;
+  }
+  const pl = e.target.closest('[data-pl]'); if (pl) { const p = S.places.find(x => x.k === pl.dataset.pl); if (p) openPlace(p); return; }
+  const k = e.target.closest('[data-k]'); if (k) { const it = S.items.find(i => i.k === k.dataset.k); if (it) { S.selPlace = null; open(it); } return; }
   const s = e.target.closest('[data-s]'); if (s) { S.sort = s.dataset.s; if (S.sort === 'near' && !S.me) locate(); render(); return; }
-  if (e.target.closest('#back')) { S.sel = null; setH('40vh'); render(); return; }
+  if (e.target.closest('#back')) { const fromSearch = !!S.selPlace || !!S.q; S.sel = null; S.selPlace = null; setH(fromSearch ? '64vh' : '40vh'); render(); return; }
   if (e.target.closest('#more')) { S.limit += 100; renderList(); return; }
-  if (e.target.closest('#refollow')) { S.follow = true; if (S.me) map.easeTo({center: [S.me[1], S.me[0]], duration: 600}); renderDrive(); }
+  if (e.target.closest('#refollow')) { S.follow = true; if (S.me && M.ready) M.go(S.me[0], S.me[1], Math.max(M.z(), 11), innerHeight * .48); renderDrive(); }
 });
-const syncFuel = () => document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === S.fuel));
+const syncFuel = () => { document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === S.fuel));
+  $('#legend').innerHTML = S.fuel === 'ev' ? '<i></i>빈 충전기/전체' : '<i></i>싼 곳'; };
 $('#fuelsel').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; S.fuel = b.dataset.f; store('fuel', S.fuel); syncFuel(); render(); });
 syncFuel();
 $('#route').addEventListener('change', e => { S.route = e.target.value; S.sel = null; S.limit = 60; if (S.drive) stopDrive(true); setH('40vh'); render();
   const pts = filtered().filter(i => i.lat != null); if (!pts.length) return;
-  const b = new maplibregl.LngLatBounds(); pts.forEach(i => b.extend([i.lng, i.lat]));
-  map.fitBounds(b, {padding: {top: 220, bottom: innerHeight * .42, left: 40, right: 40}, maxZoom: 11, duration: 600}); });
-let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { S.q = e.target.value.trim(); S.sel = null; S.limit = 60; if (S.drive) stopDrive(true); setH('64vh'); render(); }, 250); });
+  if (M.ready) M.fit(pts.map(i => [i.lat, i.lng]), innerHeight * .42); });
+// 글자를 치면 휴게소는 바로 거르고, 잠깐 멈추면(0.8초) 장소도 T맵에서 찾음. 검색(엔터)을 누르면 바로 찾음
+let qt, pt;
+const runQuery = (v, now) => { clearTimeout(qt); clearTimeout(pt);
+  qt = setTimeout(() => { S.q = v; S.sel = null; S.selPlace = null; S.limit = 60; if (S.drive) stopDrive(true); if (!v) { S.places = []; S.plState = 'idle'; S.plSeq++; } setH(v ? '64vh' : '40vh'); render(); }, now ? 0 : 250);
+  if (v.length >= 2) pt = setTimeout(() => searchPlaces(v), now ? 10 : 800); };
+$('#q').addEventListener('input', e => runQuery(e.target.value.trim(), false));
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); runQuery(e.target.value.trim(), true); e.target.blur(); } });
 $('#refresh').addEventListener('click', () => { load(); toast('새 가격을 불러오고 있어요'); });
 $('#bigtxt').addEventListener('click', () => { const on = document.documentElement.classList.toggle('big'); store('big', on); toast(on ? '글자를 크게 했어요' : '글자를 보통 크기로 했어요'); });
 $('#locate').addEventListener('click', locate);
@@ -667,6 +1055,14 @@ $('#help').addEventListener('click', () => showOv('#helpov'));
 $('#helpok').addEventListener('click', () => { hideOv('#helpov'); store('seen', 1); });
 $('#helpinstall').addEventListener('click', () => { hideOv('#helpov'); store('seen', 1); showInstall(); });
 $('#instok').addEventListener('click', () => hideOv('#instov'));
+const syncNav = () => document.querySelectorAll('[data-nv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.nv === myNavi()));
+$('#navsel').addEventListener('click', e => { const b = e.target.closest('[data-nv]'); if (!b) return; store('navi', b.dataset.nv); syncNav(); render(); toast(`길안내는 ${NAVI[b.dataset.nv][0]}(으)로 할게요`); });
+syncNav();
+$('#reset').addEventListener('click', () => {
+  try { Object.keys(localStorage).filter(k => k.startsWith('hw.')).forEach(k => localStorage.removeItem(k)); } catch {}
+  if (S.drive) stopDrive(true);
+  location.reload();
+});
 document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o) { o.classList.remove('show'); store('seen', 1); } }));
 let deferred = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('#install').hidden = false; });
@@ -682,10 +1078,38 @@ function showInstall() {
 $('#install').addEventListener('click', showInstall);
 if (!standalone && isIOS) $('#install').hidden = false;
 if (!store('seen')) showOv('#helpov');
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+// ---------- 업데이트: 인터넷이 되면 새 버전 확인 → [지금 업데이트] ----------
+let swReg = null, reloading = false;
+const showUpd = () => { if (swReg?.waiting && navigator.serviceWorker.controller) $('#updbar').hidden = false; };
+const checkUpd = () => { if (navigator.onLine && swReg) swReg.update().then(showUpd).catch(() => {}); };
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    swReg = reg; showUpd();
+    reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed') showUpd(); }); });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; reloading = true; location.reload(); });
+}
+$('#updbtn').addEventListener('click', () => {
+  if (swReg?.waiting) { $('#updbtn').textContent = '업데이트 중…'; swReg.waiting.postMessage('SKIP_WAITING'); }
+  else location.reload();
+});
+// 인터넷 연결 상태: 끊기면 기름값을 숨기고 안내, 다시 연결되면 바로 새로 받고 새 버전도 확인
+function netChanged() {
+  const off = !navigator.onLine;
+  $('#netbar').hidden = !off;
+  if (off) { S.fuelErr = '인터넷 연결 없음'; if (S.items.length) render(); }
+  else { load(); checkUpd(); }
+}
+addEventListener('online', netChanged);
+addEventListener('offline', netChanged);
+if (!navigator.onLine) $('#netbar').hidden = false;
+setInterval(checkUpd, 10 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpd(); });
 
+// 점검용: 주소 끝에 ?debug 를 붙였을 때만 내부 상태를 열어 둠 (일반 사용에는 영향 없음)
+if (/[?&]debug\b/.test(location.search)) window.__hw = {loadFood, parseHours, openNow, foodSection, renderDetail, S, R, driveLists, dirMatch, distTo, bearing, roadKm, updateRoad, tmapUrl, onPos, renderDrive, price, tmValid, resetDrive: () => { lastFix = null; Object.assign(R, {from: null, at: 0, m: {}, tm: {}, tmGen: (R.tmGen || 0) + 1, hist: {}, onRoad: {}, onCnt: {}, odoAt: null, hd: null, busy: false}); Object.assign(S, {prev: null, prevT: null, odo: 0, me: null, heading: null, drive: true}); }};
 setH('40vh'); load();
-setInterval(() => { if (document.visibilityState === 'visible') load(); }, 10 * 60 * 1000);
+setInterval(() => { if (document.visibilityState === 'visible' && navigator.onLine) load(); }, 10 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.loaded && Date.now() - S.loaded > 5 * 60 * 1000) load(); });
 }
 </script>
